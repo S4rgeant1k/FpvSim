@@ -34,6 +34,9 @@ html, body {
 /* ---------------- HUD ---------------- */
 #hud {
   position: fixed; inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(4, 10, 14, 0.32), transparent 12%),
+    linear-gradient(to top, rgba(4, 10, 14, 0.42), transparent 22%);
   pointer-events: none;
   padding: 18px;
   display: flex; flex-direction: column; justify-content: space-between;
@@ -383,6 +386,32 @@ kbd {
   animation: spin 0.9s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-height: 460px) {
+  #hud { padding: 8px 10px; }
+  .hud-chip { min-width: 60px; padding: 4px 8px; }
+  .hud-chip .val { font-size: 14px; }
+  .hud-chip .lbl { font-size: 8px; }
+  .hud-btn { width: 30px; height: 30px; }
+  .hud-bottom-right .stat .val { font-size: 16px; }
+  .gauge .bar { width: 74px; }
+  .minimap-wrap { width: 74px; height: 74px; bottom: auto; top: 46px; right: 8px; }
+  .hud-right .hud-chip.small { display: none; }
+  .stick { width: 62px; }
+  .touch { padding-bottom: 2vh; }
+  .hud-bottom-right { display: none; }
+  .minimap-wrap { width: 76px; height: 76px; top: auto; bottom: 92px; right: 8px; }
+  .next-gate { bottom: 21%; }
+  .touch { height: 100%; padding: 0 4vw 3.5vh; }
+  .stick-lbl { display: none; }
+  .gauge .lbl { font-size: 9px; width: 52px; }
+  .gauge { gap: 5px; font-size: 10px; }
+  .stat .lbl { font-size: 8px; }
+  .reticle { width: 96px; height: 96px; }
+  .next-gate { font-size: 10px; padding: 3px 9px; }
+  .toast { top: 6%; font-size: 16px; }
+  .warn { top: 30%; font-size: 11px; }
+}
 
 @media (max-aspect-ratio: 3/4) {
   .next-gate { bottom: 27%; }

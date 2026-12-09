@@ -305,7 +305,6 @@ game.on('countdown', ({ value }) => {
 game.on('go', () => { lastCount = -1; });
 game.on('go', () => {
   hud.countdown('GO!');
-  hud.toast('GO!', 'good', 900);
   audio.beep(true);
 });
 game.on('gate', () => {

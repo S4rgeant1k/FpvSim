@@ -164,13 +164,13 @@ function makeMountains(scene, heightAt) {
   const group = new THREE.Group();
   const rnd = mulberry32(90210);
   const baseMat = new THREE.MeshStandardMaterial({
-    color: 0x7f8d99, roughness: 1, metalness: 0, flatShading: true,
+    color: 0xffffff, roughness: 1, metalness: 0, flatShading: true,
   });
   const count = 46;
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + (rnd() - 0.5) * 0.09;
     const ring = rnd() < 0.5 ? 0 : 1;
-    const rad = 1450 + ring * 900 + rnd() * 700;
+    const rad = 1050 + ring * 650 + rnd() * 550;
     const h = (ring ? 330 : 210) + rnd() * (ring ? 420 : 260);
     const r = 210 + rnd() * 300;
     const geo = new THREE.ConeGeometry(r, h, 4 + Math.floor(rnd() * 3), 1);
@@ -185,9 +185,24 @@ function makeMountains(scene, heightAt) {
       }
     }
     geo.computeVertexNormals();
-    const mat = baseMat.clone();
+    // градиент по высоте: тёмное подножие, снежные вершины
+    const pp = geo.attributes.position;
+    const cols = new Float32Array(pp.count * 3);
     const shade = 0.82 + rnd() * 0.3;
-    mat.color.setRGB(0.45 * shade, 0.51 * shade, 0.58 * shade);
+    const rock = new THREE.Color(0.16 * shade, 0.20 * shade, 0.24 * shade);
+    const mid = new THREE.Color(0.30 * shade, 0.35 * shade, 0.40 * shade);
+    const snow = new THREE.Color(0.62, 0.67, 0.73);
+    const tmp = new THREE.Color();
+    const snowLine = h * (0.45 + rnd() * 0.2);
+    for (let k = 0; k < pp.count; k++) {
+      const yy = pp.getY(k);
+      tmp.copy(rock).lerp(mid, smoothstep(0, snowLine * 0.9, yy));
+      tmp.lerp(snow, smoothstep(snowLine, snowLine + h * 0.22, yy));
+      cols[k * 3] = tmp.r; cols[k * 3 + 1] = tmp.g; cols[k * 3 + 2] = tmp.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    const mat = baseMat.clone();
+    mat.vertexColors = true;
     const m = new THREE.Mesh(geo, mat);
     const px = Math.cos(a) * rad, pz = Math.sin(a) * rad;
     m.position.set(px, heightAt(px, pz) - 30, pz);
@@ -463,14 +478,14 @@ function makeStartGateDecor(scene, track, heightAt) {
 export function createWorld(scene, renderer, settings, track) {
   const quality = settings.quality;
   scene.background = new THREE.Color(0xbcd6e6);
-  scene.fog = new THREE.Fog(0xc7dbe6, 220, 2100);
+  scene.fog = new THREE.Fog(0xbfd6e4, 260, 3000);
 
   const trackField = buildTrackField(track);
   const heightAt = makeTerrainHeight(track, trackField);
 
   makeSky(scene);
 
-  const hemi = new THREE.HemisphereLight(0xcfe6f5, 0x4a5334, 1.05);
+  const hemi = new THREE.HemisphereLight(0xcfe6f5, 0x4a5334, 0.8);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff2d8, 2.1);
   sun.position.set(120, 180, 90);
@@ -513,6 +528,14 @@ export function createWorld(scene, renderer, settings, track) {
   const terrain = new THREE.Mesh(geo, terrainMat);
   terrain.receiveShadow = quality !== 'low';
   scene.add(terrain);
+
+  // дальняя «земля» за пределами рельефа, чтобы не было пустоты у горизонта
+  const farGeo = new THREE.CircleGeometry(4200, 48);
+  farGeo.rotateX(-Math.PI / 2);
+  const farMat = new THREE.MeshStandardMaterial({ color: 0x54683a, roughness: 1 });
+  const farGround = new THREE.Mesh(farGeo, farMat);
+  farGround.position.y = -24;
+  scene.add(farGround);
 
   makeMountains(scene, heightAt);
   const gatePositions = track.gates.map(g => ({ x: g.x, z: g.z }));
