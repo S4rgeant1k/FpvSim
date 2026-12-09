@@ -48,6 +48,16 @@ src/audio.js        синтез звука
 src/vendor/         Three.js r170 (MIT)
 ```
 
+## Публикация
+
+Сайт полностью статический, поэтому на GitHub Pages достаточно включить
+**Settings → Pages → Source: Deploy from a branch → Branch: `main`, папка `/ (root)`**.
+Файл `.nojekyll` уже в репозитории, внешние зависимости не нужны.
+
+Если удобнее через Actions — в `.github/workflows/deploy.yml` лежит готовый
+workflow: переключи источник Pages на **GitHub Actions**, и деплой будет
+происходить автоматически при пуше в `main`.
+
 ## Локальный запуск
 
 ES-модули не работают по `file://`, нужен любой статический сервер:
