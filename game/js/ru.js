@@ -236,13 +236,13 @@ window.WB_RU_EXTRA = {
   "Bug eingedrückt": "Разбитый нос",
   "Eisberg-Kollision": "Столкновение с айсбергом",
   "Kollision mittschiffs": "Столкновение в середину",
-  "Schiff wählen · 6 von 6 Schiffen spielbar": "Выбор корабля · доступны все 6",
+  "Schiff wählen · 6 Schiffe · alle Szenarien": "Выбор корабля · 6 кораблей · все сценарии",
   "Nur in der Vollversion": "Только в полной версии",
   "SIMULATOR · CLASSIC EDITION · DEMO": "СИМУЛЯТОР · CLASSIC EDITION · ДЕМО",
   "SIMULATOR · CLASSIC EDITION": "СИМУЛЯТОР · CLASSIC EDITION",
   "SIMULATOR": "СИМУЛЯТОР",
   "CLASSIC EDITION": "CLASSIC EDITION",
-  "DEMO · 6 ships playable · Full version: all scenarios": "ДЕМО · 6 кораблей доступны · в полной версии — все сценарии"
+  "6 ships · 8 scenarios · everything unlocked": "6 кораблей · 8 сценариев · всё открыто"
 };
 
 
@@ -463,9 +463,9 @@ window.WB_RU = {
   "Cargo/Technical": "Грузы/техника",
   "Medical/Radio": "Медпункт/радио",
   "Other": "Прочее",
-  "DEMO · 6 ships playable · Full version: all scenarios": "ДЕМО · 6 кораблей доступны · в полной версии — все сценарии",
-  "DEMO · SS Meridian · Full version: 5 ships, 8 scenarios": "ДЕМО · SS Meridian · Полная версия: 5 кораблей, 8 сценариев",
-  "Choose ship · 6 of 6 ships playable": "Выбор корабля · доступны все 6",
+  "6 ships · 8 scenarios · everything unlocked": "6 кораблей · 8 сценариев · всё открыто",
+  "6 ships · 8 scenarios · everything unlocked": "6 кораблей · 8 сценариев · всё открыто",
+  "Choose ship · 6 ships · all scenarios": "Выбор корабля · 6 кораблей · все сценарии",
   "This ship: full version only": "Этот корабль: только в полной версии",
   "8× time lapse: full version": "8× ускорение: полная версия",
   "Continue with the demo": "Продолжить в демо",
@@ -529,7 +529,7 @@ window.WB_RU = {
   ": every ship and scenario has its own thresholds – the report shows “Next star at x %”. For 3 stars you need at least 3 actions of your own inside the ship; bridge orders don't count. If you abandon a ship that would have stayed afloat, you get 2 stars at most. Free play gives no stars.": " : у каждого корабля и сценария свои пороги — отчёт показывает «Следующая звезда с x %». Для 3 звёзд нужно не меньше 3 собственных действий внутри корабля; приказы с мостика не считаются. Если покинуть корабль, который мог бы держаться, больше 2 звёзд не будет. Свободная игра звёзд не даёт.",
   ": every ship and scenario has its own thresholds – the report shows “Next star at x %”. For 3 stars you need at least 3 actions of your own. Free play gives no stars.": " : у каждого корабля и сценария свои пороги — отчёт показывает «Следующая звезда с x %». Для 3 звёзд нужно не меньше 3 собственных действий. Свободная игра звёзд не даёт.",
   ": rescue (5 rescues).": " : спасение (5 спасений).",
-  ": rescue (demo: 2 rescues).": " : спасение (демо: 2 спасения).",
+  ": rescue (demo: 2 rescues).": " : спасение (5 спасений за рейс).",
   ": rescue (rescues are limited).": " : спасение (число спасений ограничено).",
   ": the colder the water, the shorter people survive in it. At night and in a storm every minute until rescue counts.": " : чем холоднее вода, тем меньше человек в ней живёт. Ночью и в шторм каждая минута до спасения на счету.",
   ": watches whether the water is rising. If he reports “situation stable”, it is worth fighting for the ship. If the water rises fast, he orders everyone off – you can decide earlier.": " : следит, поднимается ли вода. Если он сообщает «обстановка стабильна», за корабль стоит бороться. Если вода прибывает быстро, он приказывает всем уходить — но ты можешь решить раньше.",

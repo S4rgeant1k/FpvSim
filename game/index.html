@@ -127,7 +127,7 @@
                 <button data-sp="0.25">0.25×</button>
                 <button data-sp="1" class="on">1×</button>
                 <button data-sp="3">3×</button>
-                <button data-sp="8" class="lockb" data-lock="1">8×</button>
+                <button data-sp="8">8×</button>
             </div>
             <div class="btns">
                 <button id="bDmg" class="on">💥 Schaden: An</button>
@@ -145,12 +145,12 @@
                 <div class="btns col">
                     <button data-pre="free" class="on">Freies Spiel (selbst Löcher schlagen)</button>
                     <button data-pre="torp">Torpedotreffer Bug</button>
-                    <button data-pre="engine" class="lockb" data-lock="1">Maschinenraum-Leck</button>
-                    <button data-pre="fire" class="lockb" data-lock="1">Maschinenraumbrand</button>
-                    <button data-pre="visor" class="lockb" data-lock="1">Bug eingedrückt</button>
-                    <button data-pre="titanic" class="lockb" data-lock="1">Eisberg-Kollision</button>
-                    <button data-pre="collision" class="lockb" data-lock="1">Kollision mittschiffs</button>
-                    <button data-pre="storm" class="lockb" data-lock="1">Sturmschaden</button>
+                    <button data-pre="engine">Maschinenraum-Leck</button>
+                    <button data-pre="fire">Maschinenraumbrand</button>
+                    <button data-pre="visor">Bug eingedrückt</button>
+                    <button data-pre="titanic">Eisberg-Kollision</button>
+                    <button data-pre="collision">Kollision mittschiffs</button>
+                    <button data-pre="storm">Sturmschaden</button>
                 </div>
             </details>
             <details class="csec">
@@ -188,11 +188,11 @@
                         <option value="vlow">Minimal (geringe Auflösung)</option>
                     </select>
                 </label>
-                <label class="lockl" data-lock="1">
+                <label>
                     Crew-Größe (ab Neustart) <b id="vCrew">30</b>
                     <input id="sCrew" type="range" min="6" max="80" step="1" value="30">
                 </label>
-                <label class="lockl" data-lock="1">
+                <label>
                     Seegang <b id="vWave">50 %</b>
                     <input id="sWave" type="range" min="0" max="1" step="0.01" value="0.5">
                 </label>
@@ -252,7 +252,7 @@
                     <b>Kapitän</b>: beobachtet, ob das Wasser steigt. Meldet er „Lage stabil“, lohnt sich der Kampf ums Schiff. Steigt das Wasser schnell, lässt er räumen – du kannst früher entscheiden.<br>
                     <b>Wassertemperatur</b>: Je kälter das Wasser, desto kürzer überleben Menschen darin. Nachts und im Sturm zählt jede Minute bis zur Rettung.<br>
                     <b>Verzogene Tür</b> (gelb, geschlossen): anklicken bricht sie auf.<br>
-                    <b>Crew</b>: Kamera folgt. Zweiter Klick / <kbd>R</kbd>: retten (Demo: 2 Rettungen).<br>
+                    <b>Crew</b>: Kamera folgt. Zweiter Klick / <kbd>R</kbd>: retten (5 Rettungen pro Einsatz).<br>
                     <b>Sterne</b>: Jedes Schiff und Szenario hat eigene Schwellen – der Bericht nennt „Nächster Stern ab x %“. Für 3 Sterne brauchst du mindestens 3 eigene Eingriffe im Schiff, Brückenbefehle zählen nicht. Wer ein Schiff räumen lässt, das sich gehalten hätte, bekommt höchstens 2 Sterne. Das Freie Spiel gibt keine Sterne.<br>
                     <kbd>M</kbd> Ton an/aus · <kbd>Leertaste</kbd> Pause · <kbd>1</kbd>–<kbd>4</kbd> Tempo · <kbd>Esc</kbd> Fokus lösen · Mausrad: Zoom<span class="tz"> · Zwei Finger: Zoom</span>
                 </div>
@@ -266,18 +266,18 @@
         <div id="menu">
             <div id="ttl">
                 <div class="t1">SINKING SHIP</div>
-                <div class="t2">SIMULATOR · CLASSIC EDITION · DEMO</div>
+                <div class="t2">SIMULATOR · CLASSIC EDITION</div>
                 <div class="t3">Halte dein Schiff über Wasser – oder rette, wen du noch retten kannst.</div>
                 <div class="t4">CK INTERACTIVE GAMES</div>
             </div>
             <div class="mcard">
                 <div class="mhead">
                     <div class="mtitle">
-                        Sinking Ship <span class="dtag">DEMO</span>
+                        Sinking Ship <span class="dtag">Classic</span>
                         <span class="msim">Simulator · Classic Edition</span>
                     </div>
                     <button id="bNews" class="nw">✦ Update-Log</button>
-                    <div class="msub">Schiff wählen · 6 von 6 Schiffen spielbar</div>
+                    <div class="msub">Schiff wählen · 6 Schiffe · alle Szenarien</div>
                 </div>
                 <div class="mlang">
                     <button class="fsBtn mfs">⛶ Vollbild</button>
@@ -290,7 +290,6 @@
                 <div class="mbody">
                     <div class="mhero">
                         <canvas id="mHero"></canvas>
-                        <span id="mhLock">🔒 Nur in der Vollversion</span>
                         <div class="mheroTop">
                             <span id="mhName"></span>
                             <span id="mhType"></span>
@@ -311,12 +310,12 @@
                             <select id="mPre" hidden>
                                 <option value="free">Freies Spiel (selbst Löcher schlagen)</option>
                                 <option value="torp">Torpedotreffer Bug</option>
-                                <option value="engine" data-lock="1">Maschinenraum-Leck 🔒</option>
-                                <option value="fire" data-lock="1">Maschinenraumbrand 🔒</option>
-                                <option value="visor" data-lock="1">Bug eingedrückt 🔒</option>
-                                <option value="titanic" data-lock="1">Eisberg-Kollision 🔒</option>
-                                <option value="collision" data-lock="1">Kollision mittschiffs 🔒</option>
-                                <option value="storm" data-lock="1">Sturmschaden 🔒</option>
+                                <option value="engine">Maschinenraum-Leck</option>
+                                <option value="fire">Maschinenraumbrand</option>
+                                <option value="visor">Bug eingedrückt</option>
+                                <option value="titanic">Eisberg-Kollision</option>
+                                <option value="collision">Kollision mittschiffs</option>
+                                <option value="storm">Sturmschaden</option>
                             </select>
                             <div class="mrow">
                                 <button id="mSnd">🔊 Ton an</button>
@@ -337,28 +336,6 @@
             </div>
         </div>
 </ div>
-<div id="dbar">
-    <span>DEMO · 6 Schiffe spielbar · Vollversion: alle Szenarien</span>
-</div>
-<div id="upsell">
-    <div class="ucard">
-        <h3 id="uTitle">Nur in der Vollversion</h3>
-        <p id="uTease" class="utease" style="display:none"></p>
-        <div id="uShips" class="uships"></div>
-        <ul>
-            <li>Alle 7 Szenarien: Maschinenraumbrand mit CO₂-Anlage, Eisberg, Sturm, Kollision und mehr</li>
-            <li>Jedes Schiff hat seinen eigenen Charakter: verrutschende Ladung, schwappendes Autodeck, zu wenige Rettungsboote</li>
-            <li>5 statt 2 Rettungen, 8× Tempo, Seegang und Crew-Größe einstellbar</li>
-            <li>Sterne, Rekorde und Erfolge auf allen Schiffen</li>
-            <li>Inklusive Android-Version (APK)</li>
-        </ul>
-        <p class="unote">Einmal kaufen – alle künftigen Updates inklusive.</p>
-        <div class="ubtns">
-            <a class="buy" id="uBuy" href="https://topher86.itch.io/sinkingshipsimulatorclassic" target="_blank" rel="noopener">Vollversion holen</a>
-            <button class="later" id="uLater">Weiter mit der Demo</button>
-        </div>
-    </div>
-</div>
 <div id="photoBar">
     <button id="pSave">📷 Bild speichern</button>
     <label>
@@ -636,7 +613,6 @@
                 <button id="rNextB">Nächstes Szenario</button>
                 <button id="rMenu">Menü</button>
             </div>
-            <div id="rDemo" style="display:none"></div>
             <div class="rx">
                 <button id="rShare" class="rshare">📤 Ergebnis teilen</button>
                 <button id="rWreck" class="rshare" style="display:none">⚓ Wrack auf dem Meeresgrund ansehen</button>

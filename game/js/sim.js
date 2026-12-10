@@ -893,9 +893,14 @@
             })[key] || 1;
             // realistische Einstroemzeiten: Minuten statt Sekunden (Durchflussfaktor)
             const R = (c, r, u, v, rad) => {
-                const rm = rooms[Math.min(r, NR - 1) * NC + (c < 0 ? NC + c : c)];
+                // Spalte/Reihe immer innerhalb des Schiffs halten (kleine Schiffe!)
+                const cc = c < 0 ? NC + c : c
+                  , col = Math.max(0, Math.min(NC - 1, cc))
+                  , row = Math.max(0, Math.min(NR - 1, r));
+                const rm = rooms[row * NC + col];
                 return [rm.x0 + u * RW, rm.y0 + v * RH, rad * rs];
             }
+              , RC = f => Math.max(0, Math.min(NC - 1, Math.round(f * (NC - 1))));
             ;
             if (key === 'torp') {
                 const h = [R(L, 0, 0.75, 0.45, 0.5), R(L, 1, 0.95, 0.55, 0.4), R(L, 0, 0.45, 0.3, 0.3)];
@@ -903,6 +908,56 @@
                     holes: h,
                     closeRow: -1,
                     burst: [h[0][0] + 0.8, h[0][1] - 1]
+                };
+            }
+            if (key === 'engine') {
+                const h = [R(E, 0, 0.5, 0.5, 0.55), R(E, 0, 0.2, 0.7, 0.3)];
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: [h[0][0], h[0][1]]
+                };
+            }
+            if (key === 'fire') {
+                return {
+                    holes: [],
+                    closeRow: -1,
+                    burst: null,
+                    fire: [SHIP.eng % (NC * NR)]
+                };
+            }
+            if (key === 'visor') {
+                const h = [R(L, 0, 0.5, 0.5, 0.55), R(L, 0, 0.25, 0.35, 0.35), R(L, 1, 0.6, 0.5, 0.3)];
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: [h[0][0], h[0][1] - 0.6]
+                };
+            }
+            if (key === 'titanic') {
+                const h = [R(RC(0.18), 0, 0.5, 0.6, 0.3), R(RC(0.36), 0, 0.6, 0.6, 0.28), R(RC(0.55), 0, 0.4, 0.65, 0.26), R(RC(0.72), 0, 0.7, 0.55, 0.3), R(RC(0.88), 0, 0.5, 0.6, 0.24)];
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: [h[2][0], h[2][1]]
+                };
+            }
+            if (key === 'collision') {
+                const mc = Math.max(1, Math.floor(NC / 2))
+                  , h = [R(mc, 1, 0.5, 0.5, 0.45), R(mc, 0, 0.5, 0.4, 0.4)];
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: [h[0][0], h[0][1]]
+                };
+            }
+            if (key === 'storm') {
+                const h = [R(L, 0, 0.4, 0.5, 0.4), R(Math.max(0, NC - 3), 0, 0.6, 0.5, 0.35)];
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: null,
+                    sea: 0.85
                 };
             }
             return {
@@ -9861,12 +9916,8 @@
                     startGame();
                 } else if (e.key === 'Escape' && started)
                     closeMenu();
-                else if (e.key && e.key.length === 1 && '123456789'.includes(e.key) && +e.key <= SHIPS.length) {
-                    if (+e.key > 1)
-                        upsell('Dieses Schiff: nur in der Vollversion', SHIPS[+e.key - 1] && SHIPS[+e.key - 1].key);
-                    else
-                        selectShip(0);
-                }
+                else if (e.key && e.key.length === 1 && '123456789'.includes(e.key) && +e.key <= SHIPS.length)
+                    selectShip(+e.key - 1);
                 return;
             }
             if (e.code === 'Space') {
@@ -20114,15 +20165,7 @@
                 ex.style.display = L.length ? '' : 'none';
             } catch (e) {}
             try {
-                const el = $('rDemo');
-                if (el && !free) {
-                    const runs = (+localStorage.getItem('ssim.runs') || 0)
-                      , k = UP_ORDER[runs % UP_ORDER.length]
-                      , buy = $('uBuy');
-                    el.innerHTML = '<b>Als Nächstes in der Vollversion:</b> <span>' + UP_PRE[k] + '</span>' + (buy ? ' <a href="' + buy.href + '" target="_blank" rel="noopener" id="rBuy">Vollversion holen</a>' : '');
-                    el.style.display = '';
-                } else if (el)
-                    el.style.display = 'none';
+
             } catch (e) {}
             if (R.gcap)
                 nt = (nt ? nt + ' ' : '') + 'Ohne eigenes Eingreifen gibt es höchstens Note B.';
@@ -20289,7 +20332,7 @@
             storm: 'Sturmschaden'
         }
           , REP_PRE = ['torp', 'engine', 'fire', 'visor', 'titanic', 'collision', 'storm'];
-        const REP_LOCK = p => p !== 'torp' && p !== 'free';
+        const REP_LOCK = p => false;
         function repFillSel() {
             const sel = $('repPre');
             if (!sel)
@@ -20305,12 +20348,7 @@
         }
         function repGo() {
             const p = $('repPre').value;
-            if (REP_LOCK(p)) {
-                if (typeof upsell === 'function')
-                    upsell('Nur in der Vollversion', p);
-                $('repPre').value = curPre;
-                return;
-            }
+
             if (tutStep)
                 tutFinish();
             document.querySelectorAll('[data-pre]').forEach(x => x.classList.toggle('on', x.dataset.pre === p));
@@ -20547,10 +20585,6 @@
         function repNext() {
             const L = STAR_PRE
               , p = L[(L.indexOf(curPre) + 1) % L.length];
-            if (p !== 'torp') {
-                upsell('Nur in der Vollversion', p);
-                return;
-            }
             if (tutStep)
                 tutFinish();
             document.querySelectorAll('[data-pre]').forEach(x => x.classList.toggle('on', x.dataset.pre === p));
@@ -20581,9 +20615,7 @@
                 return;
             if (rateOn())
                 return;
-            const up = $('upsell');
-            if (up && up.classList.contains('on'))
-                return;
+
             const k = e.key;
             if (k === 'm' || k === 'M')
                 return;
@@ -22343,8 +22375,9 @@
             const def = SHIPS[i];
             heroInfo(def);
             drawHero(def);
-            $('mhLock').style.display = lockedPreview(i) ? 'block' : 'none';
-            $('mStart').textContent = lockedPreview(i) ? '🔒 Nur in der Vollversion' : 'Start';
+            if ($('mhLock'))
+                $('mhLock').style.display = lockedPreview(i) ? 'block' : 'none';
+            $('mStart').textContent = 'Start';
             const items = $('mlist').children;
             for (let k = 0; k < items.length; k++)
                 items[k].classList.toggle('prv', k === i && k !== menuSel);
@@ -22640,11 +22673,8 @@
             try {
                 t.blur();
             } catch (_) {}
-            if (preLocked(v)) {
-                if (typeof upsell === 'function')
-                    upsell('Nur in der Vollversion', v);
+            if (preLocked(v))
                 return;
-            }
             sel.value = v;
             sel.dataset.ok = v;
             delete sel.dataset.rec;
@@ -22768,7 +22798,8 @@
             return (n ^ (n >>> 15)) >>> 0;
         }
         function isDemoBuild() {
-            return !!document.getElementById('upsell');
+            // Alle Schiffe, Szenarien und Einstellungen sind freigeschaltet
+            return false;
         }
         function dailyToday() {
             const k = dayKey()
@@ -22831,7 +22862,7 @@
                 fog: 'Nebel',
                 liner: 'Ruhige Nacht'
             }[d.wx] || '') + ' · ' + sp('Schwere') + ' ' + '●'.repeat(lv) + '○'.repeat(3 - lv) + ' · ' + (done ? sp('Heute') + ' ' + '★'.repeat(best) + '☆'.repeat(3 - best) : sp('Heute noch nicht gespielt')) + (str ? ' · 🔥 ' + sp('Serie:') + ' ' + str + ' ' + sp(str === 1 ? 'Tag' : 'Tage') : '') + '</small>';
-            b.title = isDemoBuild() ? 'Jeden Tag eine neue Lage. In der Vollversion wechseln auch Schiff und Szenario täglich.' : 'Jeden Tag ein neues Schiff, Szenario, Wetter und Schaden – für alle gleich.';
+            b.title = 'Jeden Tag ein neues Schiff, Szenario, Wetter und Schaden – für alle gleich.';
         }
         function startDaily() {
             const d = dailyToday();
@@ -22909,12 +22940,6 @@
                 const o = sel.selectedOptions[0];
                 if (ok(o))
                     sel.dataset.ok = sel.value;
-                else {
-                    const want = sel.value;
-                    sel.value = sel.dataset.ok;
-                    if (typeof upsell === 'function')
-                        upsell('Nur in der Vollversion', want);
-                }
                 sel.blur();
             }
             );
@@ -23866,175 +23891,15 @@
             "storm": "Sturmschaden – schwere See, Lecks und Schlagseite zugleich."
         }
           , UP_ORDER = ['engine', 'fire', 'storm', 'titanic', 'collision', 'visor'];
-        function upsellShips() {
-            const box = $('uShips');
-            if (!box || box.dataset.done)
-                return;
-            box.dataset.done = '1';
-            SHIPS.forEach( (def, i) => {
-                if (!i)
-                    return;
-                const d = document.createElement('div')
-                  , c = document.createElement('canvas');
-                c.width = 208;
-                c.height = 96;
-                try {
-                    drawThumb(c, def);
-                } catch (e) {
-                    try {
-                        drawPreview(c, def);
-                    } catch (_) {}
-                }
-                d.appendChild(c);
-                const n = document.createElement('span');
-                n.textContent = def.name;
-                d.appendChild(n);
-                box.appendChild(d);
-            }
-            );
-        }
-        function upsell(why, key) {
-            const u = $('upsell');
-            $('uTitle').textContent = why || 'Nur in der Vollversion';
-            try {
-                upsellShips();
-                const t = $('uTease')
-                  , tx = key && (UP_SHIP[key] || UP_PRE[key]);
-                t.textContent = tx || '';
-                t.style.display = tx ? '' : 'none';
-            } catch (e) {}
-            u.classList.add('on');
-            paused = true;
-            try {
-                if (document.activeElement)
-                    document.activeElement.blur();
-            } catch (e) {}
-        }
-        function closeUp() {
-            $('upsell').classList.remove('on');
-            if (started && !inMenu) {
-                paused = false;
-                $('bPause').textContent = '⏸ Pause';
-            }
-        }
-        $('uLater').addEventListener('click', closeUp);
-        function openBuy(u) {
-            if (!u)
-                return;
-            let w = null;
-            try {
-                w = window.open(u, '_blank');
-            } catch (_) {}
-            if (w) {
-                try {
-                    w.opener = null;
-                } catch (_) {}
-                return;
-            }
-            // neuer Tab; die Spielseite bleibt (nie top.location setzen)
-            try {
-                const a = document.createElement('a');
-                a.href = u;
-                a.target = '_blank';
-                a.rel = 'noopener';
-                a.style.display = 'none';
-                document.body.appendChild(a);
-                a.click();
-                setTimeout( () => a.remove(), 800);
-            } catch (_) {}
-        }
-        $('uBuy').addEventListener('click', function(e) {
-            e.preventDefault();
-            openBuy(this.href);
-        });
-        document.addEventListener('click', function(e) {
-            const a = e.target && e.target.closest && e.target.closest('#rBuy');
-            if (!a)
-                return;
-            e.preventDefault();
-            openBuy(a.getAttribute('href'));
-        }, true);
-        $('upsell').addEventListener('click', e => {
-            if (e.target.id === 'upsell')
-                closeUp();
-        }
-        );
-        document.querySelectorAll('[data-lock]').forEach(el => el.addEventListener('click', e => {
-            e.stopImmediatePropagation();
-            e.preventDefault();
-            upsell('Nur in der Vollversion', el.dataset && el.dataset.pre);
-        }
-        , true));
-        document.querySelectorAll('label.lockl').forEach(el => el.addEventListener('pointerdown', e => {
-            e.preventDefault();
-            upsell('Nur in der Vollversion');
-        }
-        , true));
-        /* Tastatur-Umgehung der gesperrten Regler verhindern (Tab + Pfeiltasten) */
-        document.querySelectorAll('label.lockl input').forEach(inp => {
-            const v0 = inp.value;
-            inp.tabIndex = -1;
-            inp.addEventListener('keydown', e => {
-                e.preventDefault();
-                e.stopImmediatePropagation();
-            }
-            , true);
-            inp.addEventListener('input', e => {
-                e.stopImmediatePropagation();
-                inp.value = v0;
-            }
-            , true);
-            inp.addEventListener('change', e => {
-                e.stopImmediatePropagation();
-                inp.value = v0;
-            }
-            , true);
-        }
-        );
-        window.addEventListener('keydown', e => {
-            if (e.key && '4'.includes(e.key) && e.key.length === 1 && !inMenu) {
-                e.stopImmediatePropagation();
-                upsell('8×-Zeitraffer: Vollversion');
-            }
-        }
-        , true);
-        let upShown = 0;
-        // Kaufhinweis: höchstens einmal pro Sitzung von selbst – direkt nach dem ersten Bericht mit Sternen, nie während der Simulation
-        function upAuto() {
-            if (upShown || curPre === 'free' || !$('uBuy'))
-                return;
-            upShown = 1;
-            setTimeout( () => {
-                try {
-                    if (!repOn() || inMenu || $('upsell').classList.contains('on') || (typeof rateOn === 'function' && rateOn()))
-                        return;
-                    upsell('Mehr Schiffe, mehr Szenarien');
-                } catch (e) {}
-            }
-            , 1400);
-        }
-        {
-            const _sr = showReport;
-            showReport = function() {
-                const r = _sr.apply(this, arguments);
-                try {
-                    if (curPre !== 'free') {
-                        try {
-                            store.set('ssim.srep', '1');
-                        } catch (e) {}
-                        upAuto();
-                    }
-                } catch (e) {}
-                return r;
-            }
-            ;
-        }
+        // Vollversion: kein Kaufhinweis mehr – Funktionen bleiben als No-Op erhalten
+        function upsellShips() {}
+        function upsell(why, key) {}
+        function closeUp() {}
+        function openBuy(u) {}
+        function upAuto() {}
         function demoR() {
-            try {
-                if (curPre !== 'free' && !((STARS['meridian|torp'] | 0) > 0) && store.get('ssim.srep') !== '1')
-                    return 5;
-            } catch (e) {}
-            return 2;
+            // Vollversion: 5 Rettungen pro Einsatz
+            return 5;
         }
         // erster Einsatz mit Sternen: 5 statt 2 Rettungen
         function drawThumb(c, def) {
@@ -24144,32 +24009,6 @@
         /* Handy: gesperrte Schiffe und Szenarien kompakt (Zeile „+5 Schiffe …“ / Kachel „+6 Szenarien“), Desktop behält die Karten */
         function demoMoreRow() {
             // alle Schiffe sind freigeschaltet – Zeile „+5 Schiffe in der Vollversion“ entfällt
-            return;
-            const L = $('mlist');
-            if (!L || L.querySelector('.mmore'))
-                return;
-            const n = SHIPS.length - 1;
-            if (n < 1)
-                return;
-            const d = document.createElement('div');
-            d.className = 'mmore';
-            d.setAttribute('role', 'button');
-            d.tabIndex = 0;
-            d.innerHTML = '<span>+' + n + ' Schiffe in der Vollversion</span><b>▸</b>';
-            d.addEventListener('click', e => {
-                e.stopPropagation();
-                upsell('Nur in der Vollversion');
-            }
-            );
-            d.addEventListener('keydown', e => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    upsell('Nur in der Vollversion');
-                }
-            }
-            );
-            L.appendChild(d);
         }
         function demoMoreTile() {
             const box = $('mTiles');
