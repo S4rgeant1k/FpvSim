@@ -3930,3 +3930,41 @@ body.inGame #wb-brand:hover {
         font-size: 11px
     }
 }
+
+/* ===== Русская локализация: крупные заголовки короче, чтобы не обрезались ===== */
+html[lang="ru"] #ttl {
+    right: clamp(12px, 3vw, 54px) !important;
+    left: auto !important;
+    top: clamp(28px, 9vh, 84px) !important;
+    max-width: calc(100% - 460px);
+}
+
+html[lang="ru"] #ttl .t1 {
+    font-size: clamp(28px, 3.4vw, 58px) !important;
+    letter-spacing: .06em !important;
+    white-space: nowrap;
+}
+
+html[lang="ru"] #ttl .t2 {
+    letter-spacing: .22em !important;
+    font-size: clamp(10px, .95vw, 15px) !important;
+}
+
+html[lang="ru"] #ttl .t3 {
+    font-size: clamp(11px, 1vw, 15px) !important
+}
+
+html[lang="ru"] #ttl .t4 {
+    letter-spacing: .2em !important;
+    font-size: clamp(9px, .8vw, 12px) !important
+}
+
+@media (max-width: 1180px) {
+    html[lang="ru"] #ttl {
+        max-width: calc(100% - 420px)
+    }
+
+    html[lang="ru"] #ttl .t1 {
+        font-size: clamp(22px, 2.8vw, 40px) !important
+    }
+}

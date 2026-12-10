@@ -10068,6 +10068,9 @@
         }
         const hCache = {};
         function setT(id, t) {
+            // страховка: никогда не показываем служебные строки/регэкспы
+            if (typeof t === 'string' && (t.indexOf('^(') >= 0 || t.indexOf('\\d+') >= 0))
+                return;
             if (hCache[id] !== t) {
                 hCache[id] = t;
                 $(id).textContent = t;
@@ -14060,97 +14063,116 @@
             hugb: {
                 de: 'Pass auf dich auf!',
                 en: 'Take care!',
-                zh: '保重！'
+                zh: '保重！',
+                    ru: 'Береги себя!'
             },
             bye: {
                 de: 'Komm gut an!',
                 en: 'Stay safe!',
-                zh: '一路平安！'
+                zh: '一路平安！',
+                    ru: 'Берегите себя!'
             },
             helpup: {
                 de: 'Alles gut? Komm hoch!',
                 en: 'You OK? Up you get!',
-                zh: '没事吧？起来！'
+                zh: '没事吧？起来！',
+                    ru: 'Ты в порядке? Вставай!'
             },
             thx: {
                 de: 'Danke!',
                 en: 'Thanks!',
-                zh: '谢谢！'
+                zh: '谢谢！',
+                    ru: 'Спасибо!'
             },
             calm: {
                 de: 'Ruhig! Wir schaffen das.',
                 en: 'Easy! We will make it.',
-                zh: '冷静！我们能行。'
+                zh: '冷静！我们能行。',
+                    ru: 'Спокойно! Мы выберемся.'
             },
             scream: {
                 de: 'Hilfe!',
                 en: 'Help!',
-                zh: '救命！'
+                zh: '救命！',
+                    ru: 'Помогите!'
             },
             callkin: {
                 de: 'Wo bist du?!',
                 en: 'Where are you?!',
-                zh: '你在哪？！'
+                zh: '你在哪？！',
+                    ru: 'Ты где?!'
             },
             found: {
                 de: 'Zum Glück!',
                 en: 'Thank God!',
-                zh: '谢天谢地！'
+                zh: '谢天谢地！',
+                    ru: 'Слава богу!'
             },
             water: {
                 de: 'Wasser im Raum!',
                 en: 'Water in here!',
-                zh: '这里进水了！'
+                zh: '这里进水了！',
+                    ru: 'Здесь вода!'
             },
             water2: {
                 de: 'Dort ist Wasser!',
                 en: 'Water over there!',
-                zh: '那边有水！'
+                zh: '那边有水！',
+                    ru: 'Там вода!'
             },
             alarm: {
                 de: 'Alarm! Zu den Booten!',
                 en: 'Alarm! To the boats!',
-                zh: '警报！去救生艇！'
+                zh: '警报！去救生艇！',
+                    ru: 'Тревога! К шлюпкам!'
             },
             kin: {
                 de: 'Komm, wir müssen los!',
                 en: 'Come on, we have to go!',
-                zh: '快走，我们得走了！'
+                zh: '快走，我们得走了！',
+                    ru: 'Быстрее, нам надо уходить!'
             },
             warn: {
                 de: 'Hier entlang!',
                 en: 'This way!',
-                zh: '这边走！'
+                zh: '这边走！',
+                    ru: 'Сюда!'
             },
             bag: {
                 de: 'Meine Sachen!',
                 en: 'My things!',
-                zh: '我的东西！'
+                zh: '我的东西！',
+                    ru: 'Мои вещи!'
             },
             pa: {
                 de: 'Alle zu den Booten!',
                 en: 'Everyone to the boats!',
-                zh: '大家去救生艇！'
+                zh: '大家去救生艇！',
+                    ru: 'Все к шлюпкам!'
             },
             follow: {
                 de: 'Bleib bei mir!',
                 en: 'Stay with me!',
-                zh: '跟紧我！'
+                zh: '跟紧我！',
+                    ru: 'Будь со мной!'
             },
             jam: {
                 de: 'Zu voll – anderer Weg!',
                 en: 'Too crowded – other way!',
-                zh: '太挤了，换条路！'
+                zh: '太挤了，换条路！',
+                    ru: 'Слишком тесно — другим путём!'
             },
             herd: {
                 de: 'Was ist los? Ich komme mit!',
                 en: "What's going on? I'm coming!",
-                zh: '怎么了？我也去！'
+                zh: '怎么了？我也去！',
+                    ru: 'Что происходит? Я иду!'
             },
             hurry: {
                 de: 'Weg hier, schnell!',
                 en: 'Get out, quick!',
-                zh: '快离开这里！'
+                zh: '快离开这里！',
+                    ru: 'Выходи скорее!'
             }
         };
         let bubOn = true;
@@ -14174,259 +14196,316 @@
             "torchF": [{
                 de: "Wo ist meine Lampe …",
                 en: "Where's my flashlight …",
-                zh: "我的手电筒呢……"
+                zh: "我的手电筒呢……",
+                    ru: 'Где мой фонарик…'
             }, {
                 de: "Moment, Licht kommt!",
                 en: "Hang on, light coming!",
-                zh: "等等，马上有光！"
+                zh: "等等，马上有光！",
+                    ru: 'Держись, я сейчас посвечу!'
             }],
             "torch": [{
                 de: "Licht an!",
                 en: "Lights on!",
-                zh: "开灯！"
+                zh: "开灯！",
+                    ru: 'Включите свет!'
             }, {
                 de: "Bleibt hinter dem Licht!",
                 en: "Stay behind the light!",
-                zh: "跟着灯光走！"
+                zh: "跟着灯光走！",
+                    ru: 'Держитесь за светом!'
             }],
             "scream": [{
                 de: "Hilfe!",
                 en: "Help!",
-                zh: "救命！"
+                zh: "救命！",
+                    ru: 'Помогите!'
             }, {
                 de: "Kann mir jemand helfen?!",
                 en: "Can anyone help me?!",
-                zh: "谁能帮帮我？！"
+                zh: "谁能帮帮我？！",
+                    ru: 'Кто-нибудь, помогите!'
             }, {
                 de: "Nein, nein, nein …",
                 en: "No, no, no …",
-                zh: "不，不，不……"
+                zh: "不，不，不……",
+                    ru: 'Нет, нет, нет…'
             }],
             "hurry": [{
                 de: "Weg hier, schnell!",
                 en: "Get out, quick!",
-                zh: "快离开这里！"
+                zh: "快离开这里！",
+                    ru: 'Выходи скорее!'
             }, {
                 de: "Schnell, raus hier!",
                 en: "Quick, get out!",
-                zh: "快，出去！"
+                zh: "快，出去！",
+                    ru: 'Быстро, выходите!'
             }, {
                 de: "Lauf!",
                 en: "Run!",
-                zh: "快跑！"
+                zh: "快跑！",
+                    ru: 'Бегите!'
             }],
             "jam": [{
                 de: "Zu voll – anderer Weg!",
                 en: "Too crowded – other way!",
-                zh: "太挤了，换条路！"
+                zh: "太挤了，换条路！",
+                    ru: 'Слишком тесно — другим путём!'
             }, {
                 de: "Hier geht's nicht weiter!",
                 en: "We can't get through here!",
-                zh: "这里过不去！"
+                zh: "这里过不去！",
+                    ru: 'Здесь не пройти!'
             }, {
                 de: "Nicht drängeln!",
                 en: "Stop pushing!",
-                zh: "别挤！"
+                zh: "别挤！",
+                    ru: 'Не толкайтесь!'
             }],
             "water": [{
                 de: "Wasser im Raum!",
                 en: "Water in here!",
-                zh: "这里进水了！"
+                zh: "这里进水了！",
+                    ru: 'Здесь вода!'
             }, {
                 de: "Das Wasser steigt!",
                 en: "The water is rising!",
-                zh: "水在上涨！"
+                zh: "水在上涨！",
+                    ru: 'Вода прибывает!'
             }, {
                 de: "Hier ist alles nass!",
                 en: "Everything's wet in here!",
-                zh: "这里全湿了！"
+                zh: "这里全湿了！",
+                    ru: 'Здесь всё в воде!'
             }],
             "water2": [{
                 de: "Dort ist Wasser!",
                 en: "Water over there!",
-                zh: "那边有水！"
+                zh: "那边有水！",
+                    ru: 'Там вода!'
             }, {
                 de: "Seht ihr das Wasser?!",
                 en: "Do you see the water?!",
-                zh: "你们看到水了吗？！"
+                zh: "你们看到水了吗？！",
+                    ru: 'Ты видишь воду?!'
             }],
             "alarm": [{
                 de: "Alarm! Zu den Booten!",
                 en: "Alarm! To the boats!",
-                zh: "警报！去救生艇！"
+                zh: "警报！去救生艇！",
+                    ru: 'Тревога! К шлюпкам!'
             }, {
                 de: "Das ist keine Übung!",
                 en: "This is not a drill!",
-                zh: "这不是演习！"
+                zh: "这不是演习！",
+                    ru: 'Это не учения!'
             }],
             "calm": [{
                 de: "Ruhig! Wir schaffen das.",
                 en: "Easy! We will make it.",
-                zh: "冷静！我们能行。"
+                zh: "冷静！我们能行。",
+                    ru: 'Спокойно! Мы выберемся.'
             }, {
                 de: "Ganz ruhig atmen.",
                 en: "Breathe, nice and slow.",
-                zh: "慢慢呼吸。"
+                zh: "慢慢呼吸。",
+                    ru: 'Дыши, спокойно и медленно.'
             }, {
                 de: "Bleib bei mir, das wird.",
                 en: "Stay with me, it'll be fine.",
-                zh: "跟着我，会没事的。"
+                zh: "跟着我，会没事的。",
+                    ru: 'Оставайся со мной, всё будет хорошо.'
             }],
             "thx": [{
                 de: "Danke!",
                 en: "Thanks!",
-                zh: "谢谢！"
+                zh: "谢谢！",
+                    ru: 'Спасибо!'
             }, {
                 de: "Danke dir!",
                 en: "Thank you!",
-                zh: "谢谢你！"
+                zh: "谢谢你！",
+                    ru: 'Спасибо!'
             }, {
                 de: "Du bist ein Engel.",
                 en: "You're an angel.",
-                zh: "你真是天使。"
+                zh: "你真是天使。",
+                    ru: 'Ты ангел.'
             }],
             "bye": [{
                 de: "Komm gut an!",
                 en: "Stay safe!",
-                zh: "一路平安！"
+                zh: "一路平安！",
+                    ru: 'Берегите себя!'
             }, {
                 de: "Wir sehen uns an Land!",
                 en: "See you on land!",
-                zh: "岸上见！"
+                zh: "岸上见！",
+                    ru: 'Увидимся на берегу!'
             }],
             "herd": [{
                 de: "Was ist los? Ich komme mit!",
                 en: "What's going on? I'm coming!",
-                zh: "怎么了？我也去！"
+                zh: "怎么了？我也去！",
+                    ru: 'Что происходит? Я иду!'
             }, {
                 de: "Wohin laufen alle?",
                 en: "Where is everyone going?",
-                zh: "大家去哪？"
+                zh: "大家去哪？",
+                    ru: 'Куда все бегут?'
             }, {
                 de: "Wartet auf mich!",
                 en: "Wait for me!",
-                zh: "等等我！"
+                zh: "等等我！",
+                    ru: 'Подожди меня!'
             }],
             "follow": [{
                 de: "Bleib bei mir!",
                 en: "Stay with me!",
-                zh: "跟紧我！"
+                zh: "跟紧我！",
+                    ru: 'Будь со мной!'
             }, {
                 de: "Halt dich an mir fest!",
                 en: "Hold on to me!",
-                zh: "抓紧我！"
+                zh: "抓紧我！",
+                    ru: 'Держись за меня!'
             }],
             "callkin": [{
                 de: "Wo bist du?!",
                 en: "Where are you?!",
-                zh: "你在哪？！"
+                zh: "你在哪？！",
+                    ru: 'Ты где?!'
             }, {
                 de: "Hörst du mich?!",
                 en: "Can you hear me?!",
-                zh: "你听得到吗？！"
+                zh: "你听得到吗？！",
+                    ru: 'Вы меня слышите?!'
             }],
             "found": [{
                 de: "Zum Glück!",
                 en: "Thank God!",
-                zh: "谢天谢地！"
+                zh: "谢天谢地！",
+                    ru: 'Слава богу!'
             }, {
                 de: "Da bist du ja!",
                 en: "There you are!",
-                zh: "你在这儿！"
+                zh: "你在这儿！",
+                    ru: 'Вот ты где!'
             }],
             "bag": [{
                 de: "Meine Sachen!",
                 en: "My things!",
-                zh: "我的东西！"
+                zh: "我的东西！",
+                    ru: 'Мои вещи!'
             }, {
                 de: "Mein Koffer!",
                 en: "My suitcase!",
-                zh: "我的箱子！"
+                zh: "我的箱子！",
+                    ru: 'Мой чемодан!'
             }, {
                 de: "Mein Pass ist noch in der Kabine!",
                 en: "My passport is still in the cabin!",
-                zh: "我的护照还在船舱里！"
+                zh: "我的护照还在船舱里！",
+                    ru: 'Мой паспорт остался в каюте!'
             }],
             "helpup": [{
                 de: "Alles gut? Komm hoch!",
                 en: "You OK? Up you get!",
-                zh: "没事吧？起来！"
+                zh: "没事吧？起来！",
+                    ru: 'Ты в порядке? Вставай!'
             }, {
                 de: "Gib mir die Hand!",
                 en: "Give me your hand!",
-                zh: "把手给我！"
+                zh: "把手给我！",
+                    ru: 'Дай руку!'
             }],
             "hugb": [{
                 de: "Pass auf dich auf!",
                 en: "Take care!",
-                zh: "保重！"
+                zh: "保重！",
+                    ru: 'Береги себя!'
             }, {
                 de: "Wir sehen uns gleich!",
                 en: "See you in a moment!",
-                zh: "待会儿见！"
+                zh: "待会儿见！",
+                    ru: 'Ещё увидимся!'
             }],
             "trap": [{
                 de: "Lasst mich raus!",
                 en: "Let me out!",
-                zh: "放我出去！"
+                zh: "放我出去！",
+                    ru: 'Выпустите меня!'
             }, {
                 de: "Die Tür geht nicht auf!",
                 en: "The door won't open!",
-                zh: "门打不开！"
+                zh: "门打不开！",
+                    ru: 'Дверь не открывается!'
             }, {
                 de: "Ist da jemand?!",
                 en: "Is anyone there?!",
-                zh: "有人吗？！"
+                zh: "有人吗？！",
+                    ru: 'Здесь есть кто-нибудь?!'
             }],
             "stay": [{
                 de: "Ich warte erst mal ab.",
                 en: "I'll wait and see.",
-                zh: "我先等等看。"
+                zh: "我先等等看。",
+                    ru: 'Я пока подожду.'
             }, {
                 de: "Das ist sicher nur eine Übung.",
                 en: "It's surely just a drill.",
-                zh: "肯定只是演习。"
+                zh: "肯定只是演习。",
+                    ru: 'Наверняка это просто учение.'
             }],
             "wave": [{
                 de: "Hier! Hierher!",
                 en: "Over here! Here!",
-                zh: "这里！这边！"
+                zh: "这里！这边！",
+                    ru: 'Сюда! Сюда!'
             }, {
                 de: "Sie kommen!",
                 en: "They're coming!",
-                zh: "他们来了！"
+                zh: "他们来了！",
+                    ru: 'Они идут!'
             }]
         }
           , BUBC = {
             "hurry": [{
                 de: "Weiter, weiter!",
                 en: "Keep moving!",
-                zh: "快走，快走！"
+                zh: "快走，快走！",
+                    ru: 'Не останавливайтесь!'
             }],
             "jam": [{
                 de: "Platz machen!",
                 en: "Make way!",
-                zh: "让一让！"
+                zh: "让一让！",
+                    ru: 'Дорогу!'
             }],
             "water": [{
                 de: "Wassereinbruch!",
                 en: "We're taking on water!",
-                zh: "进水了！"
+                zh: "进水了！",
+                    ru: 'Мы набираем воду!'
             }],
             "herd": [{
                 de: "Alle mir nach!",
                 en: "Everyone follow me!",
-                zh: "大家跟我来！"
+                zh: "大家跟我来！",
+                    ru: 'Все за мной!'
             }],
             "scream": [{
                 de: "Ich brauche Hilfe hier!",
                 en: "I need help here!",
-                zh: "这里需要帮忙！"
+                zh: "这里需要帮忙！",
+                    ru: 'Мне нужна помощь!'
             }],
             "trap": [{
                 de: "Schott auf, hier sind noch Leute!",
                 en: "Open the door, there are people in here!",
-                zh: "打开水密门，这里还有人！"
+                zh: "打开水密门，这里还有人！",
+                    ru: 'Откройте дверь, здесь люди!'
             }]
         }
           , BUBT = {
@@ -14434,82 +14513,96 @@
                 "hurry": [{
                     de: "Aus dem Weg!",
                     en: "Out of my way!",
-                    zh: "让开！"
+                    zh: "让开！",
+                        ru: 'С дороги!'
                 }],
                 "jam": [{
                     de: "Lasst mich durch!",
                     en: "Let me through!",
-                    zh: "让我过去！"
+                    zh: "让我过去！",
+                        ru: 'Дайте пройти!'
                 }],
                 "herd": [{
                     de: "Ich zuerst!",
                     en: "Me first!",
-                    zh: "我先！"
+                    zh: "我先！",
+                        ru: 'Я первый!'
                 }]
             },
             "timid": {
                 "scream": [{
                     de: "Ich hab solche Angst …",
                     en: "I'm so scared …",
-                    zh: "我好害怕……"
+                    zh: "我好害怕……",
+                        ru: 'Мне так страшно…'
                 }],
                 "hurry": [{
                     de: "Bitte, schnell …",
                     en: "Please, hurry …",
-                    zh: "求求你，快点……"
+                    zh: "求求你，快点……",
+                        ru: 'Пожалуйста, быстрее…'
                 }],
                 "water": [{
                     de: "Oh Gott, Wasser!",
                     en: "Oh God, water!",
-                    zh: "天哪，水！"
+                    zh: "天哪，水！",
+                        ru: 'О боже, вода!'
                 }]
             },
             "stubborn": {
                 "herd": [{
                     de: "Ich bleib hier, das wird schon.",
                     en: "I'm staying, it'll be fine.",
-                    zh: "我留下，会没事的。"
+                    zh: "我留下，会没事的。",
+                        ru: 'Я остаюсь, всё обойдётся.'
                 }],
                 "hurry": [{
                     de: "Ja, ja, ich komm ja schon.",
                     en: "Yes, yes, I'm coming.",
-                    zh: "好啦好啦，我来了。"
+                    zh: "好啦好啦，我来了。",
+                        ru: 'Да, да, я иду.'
                 }]
             },
             "calm": {
                 "hurry": [{
                     de: "Ruhig weitergehen.",
                     en: "Keep walking calmly.",
-                    zh: "冷静地往前走。"
+                    zh: "冷静地往前走。",
+                        ru: 'Идите спокойно.'
                 }],
                 "jam": [{
                     de: "Wir nehmen die andere Treppe.",
                     en: "Let's take the other stairs.",
-                    zh: "我们走另一边的楼梯。"
+                    zh: "我们走另一边的楼梯。",
+                        ru: 'Пойдём по другой лестнице.'
                 }]
             },
             "brave": {
                 "hurry": [{
                     de: "Mir nach!",
                     en: "Follow me!",
-                    zh: "跟我来！"
+                    zh: "跟我来！",
+                        ru: 'За мной!'
                 }],
                 "scream": [{
                     de: "Haltet durch!",
                     en: "Hold on!",
-                    zh: "坚持住！"
+                    zh: "坚持住！",
+                        ru: 'Держись!'
                 }]
             },
             "helpful": {
                 "jam": [{
                     de: "Lasst die Älteren vor!",
                     en: "Let the elderly go first!",
-                    zh: "让老人先走！"
+                    zh: "让老人先走！",
+                        ru: 'Пожилых вперёд!'
                 }],
                 "hurry": [{
                     de: "Kommt, ich helfe euch!",
                     en: "Come on, I'll help you!",
-                    zh: "来，我帮你们！"
+                    zh: "来，我帮你们！",
+                        ru: 'Давай, я помогу!'
                 }]
             }
         };
@@ -14533,7 +14626,7 @@
             const B = bubPick(a);
             if (!B)
                 return;
-            const tx = B[document.documentElement.lang] || B.de
+            const tx = B[document.documentElement.lang] || B.ru || B.de
               , fs = Math.max(0.34, 6.5 / cam.zoom)
               , k = fs / 20;
             // Text in 20px zeichnen und herunterskalieren (winzige Schriftgrößen rendern nicht überall)
@@ -22864,133 +22957,155 @@
             i: '⚓',
             de: ['Erster Einsatz', 'Beende deinen ersten Einsatz.'],
             en: ['First mission', 'Finish your first mission.'],
-            zh: ['首次任务', '完成你的第一次任务。']
+            zh: ['首次任务', '完成你的第一次任务。'],
+            ru: ['Первый рейс', 'Заверши свой первый рейс.']
         }, {
             k: 'all',
             i: '🛟',
             de: ['Niemand zurückgelassen', 'Rette alle Personen an Bord.'],
             en: ['Nobody left behind', 'Save everyone on board.'],
-            zh: ['无人落下', '救出船上所有人。']
+            zh: ['无人落下', '救出船上所有人。'],
+            ru: ['Никого не бросили', 'Спаси всех, кто на борту.']
         }, {
             k: 's',
             i: '🏅',
             de: ['Bestnote', 'Erreiche die Note S.'],
             en: ['Top grade', 'Reach grade S.'],
-            zh: ['最高评级', '获得S评级。']
+            zh: ['最高评级', '获得S评级。'],
+            ru: ['Высшая оценка', 'Получи оценку S.']
         }, {
             k: 'star3',
             i: '⭐',
             de: ['Drei Sterne', 'Hole in einem Szenario drei Sterne.'],
             en: ['Three stars', 'Earn three stars in a scenario.'],
-            zh: ['三颗星', '在一个场景中获得三颗星。']
+            zh: ['三颗星', '在一个场景中获得三颗星。'],
+            ru: ['Три звезды', 'Заработай три звезды в одном сценарии.']
         }, {
             k: 'fire',
             i: '🔥',
             de: ['Feuerwehr', 'Meistere den Maschinenraumbrand (mind. 1 Stern).'],
             en: ['Fire brigade', 'Beat the engine room fire (1+ star).'],
-            zh: ['消防队', '成功应对机舱火灾（至少1星）。']
+            zh: ['消防队', '成功应对机舱火灾（至少1星）。'],
+            ru: ['Пожарная команда', 'Справься с пожаром в машинном отделении (минимум 1 звезда).']
         }, {
             k: 'ice',
             i: '🧊',
             de: ['Eisberg voraus', 'Überstehe die Eisberg-Kollision (mind. 1 Stern).'],
             en: ['Iceberg ahead', 'Survive the iceberg collision (1+ star).'],
-            zh: ['前方冰山', '在冰山碰撞中幸存（至少1星）。']
+            zh: ['前方冰山', '在冰山碰撞中幸存（至少1星）。'],
+            ru: ['Айсберг по курсу', 'Переживи столкновение с айсбергом (минимум 1 звезда).']
         }, {
             k: 'storm',
             i: '🌩️',
             de: ['Sturmfest', 'Meistere den Sturmschaden (mind. 1 Stern).'],
             en: ['Storm-proof', 'Beat the storm damage (1+ star).'],
-            zh: ['抗风暴', '成功应对风暴损伤（至少1星）。']
+            zh: ['抗风暴', '成功应对风暴损伤（至少1星）。'],
+            ru: ['Штормоустойчивый', 'Справься со штормовыми повреждениями (минимум 1 звезда).']
         }, {
             k: 'all7',
             i: '🧭',
             de: ['Allrounder', 'Hole in allen 7 Szenarien mindestens einen Stern.'],
             en: ['All-rounder', 'Earn at least one star in all 7 scenarios.'],
-            zh: ['全能选手', '在全部7个场景中至少获得一颗星。']
+            zh: ['全能选手', '在全部7个场景中至少获得一颗星。'],
+            ru: ['Универсал', 'Получи хотя бы одну звезду во всех 7 сценариях.']
         }, {
             k: 'ship21',
             i: '🌊',
             de: ['Seebär', 'Hole alle 21 Sterne auf einem Schiff.'],
             en: ['Sea dog', 'Earn all 21 stars on one ship.'],
-            zh: ['老海狼', '在一艘船上获得全部21颗星。']
+            zh: ['老海狼', '在一艘船上获得全部21颗星。'],
+            ru: ['Морской волк', 'Собери все 21 звезду на одном корабле.']
         }, {
             k: 'liner',
             i: '🚢',
             de: ['Großer Liner', 'Rette auf der RMS Atlantica mindestens 50 Personen.'],
             en: ['Great liner', 'Save at least 50 people on the RMS Atlantica.'],
-            zh: ['大型邮轮', '在RMS Atlantica上救出至少50人。']
+            zh: ['大型邮轮', '在RMS Atlantica上救出至少50人。'],
+            ru: ['Большой лайнер', 'Спаси не меньше 50 человек на RMS Atlantica.']
         }, {
             k: 'fast',
             i: '⏱️',
             de: ['Schnell gehandelt', 'Löse den Alarm innerhalb von 30 Sekunden aus.'],
             en: ['Quick reaction', 'Sound the alarm within 30 seconds.'],
-            zh: ['迅速反应', '在30秒内拉响警报。']
+            zh: ['迅速反应', '在30秒内拉响警报。'],
+            ru: ['Быстрая реакция', 'Подними тревогу в первые 30 секунд.']
         }, {
             k: 'nolos',
             i: '🕊️',
             de: ['Ohne Verluste', 'Beende einen Einsatz mit 20+ Personen ohne einen Toten.'],
             en: ['No casualties', 'Finish a mission with 20+ people and no deaths.'],
-            zh: ['零伤亡', '在20人以上的任务中无人死亡。']
+            zh: ['零伤亡', '在20人以上的任务中无人死亡。'],
+            ru: ['Без потерь', 'Заверши рейс с 20+ людьми без единой смерти.']
         }, {
             k: 'ten',
             i: '📓',
             de: ['Routinier', 'Beende 10 Einsätze.'],
             en: ['Old hand', 'Finish 10 missions.'],
-            zh: ['老手', '完成10次任务。']
+            zh: ['老手', '完成10次任务。'],
+            ru: ['Бывалый', 'Заверши 10 рейсов.']
         }, {
             k: 'hundred',
             i: '❤️',
             de: ['Retter in der Not', 'Rette insgesamt 100 Personen.'],
             en: ['Lifesaver', 'Save 100 people in total.'],
-            zh: ['救命恩人', '累计救出100人。']
+            zh: ['救命恩人', '累计救出100人。'],
+            ru: ['Спасатель', 'Спаси 100 человек всего.']
         }, {
             k: 'last',
             i: '🧑‍✈️',
             de: ['Letzter von Bord', 'Der Kapitän verlässt als Letzter das Schiff – und überlebt.'],
             en: ['Last to leave', 'The captain is the last to leave the ship – and survives.'],
-            zh: ['最后离船', '船长最后一个离开船只，并且幸存。']
+            zh: ['最后离船', '船长最后一个离开船只，并且幸存。'],
+            ru: ['Последним с корабля', 'Капитан уходит с судна последним и выживает.']
         }, {
             k: 'clutch',
             i: '⏳',
             de: ['In letzter Sekunde', 'Ein besetztes Boot legt weniger als 20 s vor dem Untergang ab.'],
             en: ['Last second', 'A boat with people aboard leaves less than 20 s before the ship sinks.'],
-            zh: ['千钧一发', '一艘载人救生艇在沉没前不到20秒离开。']
+            zh: ['千钧一发', '一艘载人救生艇在沉没前不到20秒离开。'],
+            ru: ['В последнюю секунду', 'Шлюпка с людьми отошла меньше чем за 20 с до затопления.']
         }, {
             k: 'fullb',
             i: '🚣',
             de: ['Kein Platz verschenkt', 'Alle abgelegten Boote (mind. 2) sind zu 90 % voll.'],
             en: ['No seat wasted', 'All launched boats (at least 2) are 90 % full.'],
-            zh: ['座无虚席', '所有放下的救生艇（至少2艘）满载90%以上。']
+            zh: ['座无虚席', '所有放下的救生艇（至少2艘）满载90%以上。'],
+            ru: ['Ни одного пустого места', 'Все спущенные шлюпки (минимум 2) заполнены на 90 %.']
         }, {
             k: 'water',
             i: '🛟',
             de: ['Keiner im Wasser verloren', 'Hole mindestens 5 Schwimmer lebend raus, ohne dass jemand im Wasser ertrinkt.'],
             en: ['Nobody lost at sea', 'Get at least 5 swimmers out alive with no one drowning in the water.'],
-            zh: ['海上无人遇难', '至少救出5名落水者，且无人在水中溺亡。']
+            zh: ['海上无人遇难', '至少救出5名落水者，且无人在水中溺亡。'],
+            ru: ['Никто не утонул', 'Вытащи живыми не меньше 5 пловцов, и пусть никто не утонет.']
         }, {
             k: 'doc',
             i: '⚕️',
             de: ['Gute Hände', 'Die Schiffsärzte leisten in einem Einsatz 4-mal erste Hilfe.'],
             en: ['Good hands', 'The ship’s doctors give first aid 4 times in one mission.'],
-            zh: ['妙手仁心', '船医在一次任务中进行4次急救。']
+            zh: ['妙手仁心', '船医在一次任务中进行4次急救。'],
+            ru: ['Золотые руки', 'Судовые врачи оказали первую помощь 4 раза за рейс.']
         }, {
             k: 'calm',
             i: '🧘',
             de: ['Ruhige Hand', 'Hole drei Sterne mit höchstens 5 eigenen Eingriffen.'],
             en: ['Steady hand', 'Earn three stars with no more than 5 actions of your own.'],
-            zh: ['沉着冷静', '在不超过5次操作的情况下获得三颗星。']
+            zh: ['沉着冷静', '在不超过5次操作的情况下获得三颗星。'],
+            ru: ['Твёрдая рука', 'Получи три звезды, сделав не больше 5 собственных действий.']
         }, {
             k: 'rec5',
             i: '📈',
             de: ['Immer besser', 'Brich 5-mal deinen eigenen Rekord.'],
             en: ['Getting better', 'Beat your own record 5 times.'],
-            zh: ['精益求精', '打破自己的纪录5次。']
+            zh: ['精益求精', '打破自己的纪录5次。'],
+            ru: ['Всё лучше', 'Побей свой рекорд 5 раз.']
         }, {
             k: 'photo',
             i: '📷',
             de: ['Fotograf', 'Speichere ein Bild im Foto-Modus.'],
             en: ['Photographer', 'Save a picture in photo mode.'],
-            zh: ['摄影师', '在照片模式中保存一张图片。']
+            zh: ['摄影师', '在照片模式中保存一张图片。'],
+            ru: ['Фотограф', 'Сохрани снимок в фоторежиме.']
         }];
         let ACHS = {};
         try {
@@ -23000,7 +23115,15 @@
         }
         const achLang = () => {
             const l = document.documentElement.lang;
-            return l === 'en' || l === 'zh' ? l : 'de';
+            if (l === 'en' || l === 'zh' || l === 'ru')
+                return l;
+            // русский включается без правки исходников: строки не переведены —
+            // показываем английский, диалоги берём из поля ru
+            try {
+                if (localStorage.getItem('ssLang') === 'ru')
+                    return 'ru';
+            } catch (e) {}
+            return 'de';
         }
         ;
         const achText = {
@@ -23021,6 +23144,12 @@
                 c: '关闭',
                 t: '成就已解锁',
                 b: '🏆 成就'
+            },
+            ru: {
+                h: 'Достижения',
+                c: 'Закрыть',
+                t: 'Достижение получено',
+                b: '🏆 Достижения'
             }
         };
         let achQ = []

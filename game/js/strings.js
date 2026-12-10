@@ -5,20 +5,22 @@
         try {
             _l = localStorage.getItem('ssLang');
         } catch (e) {}
-        if (_l !== 'de' && _l !== 'en' && _l !== 'zh') {
+        if (_l !== 'de' && _l !== 'en' && _l !== 'zh' && _l !== 'ru') {
             try {
-                var _m = /(?:^|;)ssLang=(de|en|zh)(?:;|$)/.exec(window.name || '');
+                var _m = /(?:^|;)ssLang=(de|en|zh|ru)(?:;|$)/.exec(window.name || '');
                 if (_m)
                     _l = _m[1];
             } catch (e) {}
         }
-        if (_l !== 'de' && _l !== 'en' && _l !== 'zh') {
+        if (_l !== 'de' && _l !== 'en' && _l !== 'zh' && _l !== 'ru') {
             try {
                 if (/^zh/i.test(navigator.language || ''))
                     _l = 'zh';
+                else if (/^ru/i.test(navigator.language || ''))
+                    _l = 'ru';
             } catch (e) {}
         }
-        L = _l === 'de' ? 'de' : (_l === 'zh' ? 'zh' : 'en');
+        L = _l === 'de' ? 'de' : _l === 'zh' ? 'zh' : _l === 'ru' ? 'ru' : 'en';
         window.__lang = L;
         document.documentElement.lang = L;
         window.setLang = function(l) {
@@ -26,7 +28,7 @@
                 localStorage.setItem('ssLang', l);
             } catch (e) {}
             try {
-                window.name = (window.name || '').replace(/(?:^|;)ssLang=(?:de|en|zh)(?=;|$)/, '') + ';ssLang=' + l;
+                window.name = (window.name || '').replace(/(?:^|;)ssLang=(?:de|en|zh|ru)(?=;|$)/, '') + ';ssLang=' + l;
             } catch (e) {}
             location.reload();
         }
@@ -862,10 +864,33 @@
             "⛶ Fullscreen": "⛶ 全屏",
             "⛶ Exit fullscreen": "⛶ 退出全屏"
         };
+        var WB_RU_RULES = window.WB_RU_RULES || [];
         var ZRULES = ["已救 $1/$2 – 自己打的洞（不计星级）", "已救 $1/$2 – 下一颗星需 $3 %（还差 $4 人）", "已救 $1/$2 – 已获得全部星级", "已救 $1/$2 – 自由模式（无星级）", "下一颗星需 $1 %（还差 $2 人）", "下一颗星需救出 $1 %", "$1 让 $2 先行", "$1 冲向 $2（受伤）", "冲去帮助 $1", "$1 把 $2 推开", "$1 被 $2 击中", "$1 在 $2 滑动脱落", "$1 带着 $2", "由 $1 带领", "$1 在 $2 启动了排水泵", "$1 接收了救生艇 $2（$3 人）", "救生艇 $1 离岸（$2 人）", "$1 前去救 $2（被困：$3）", "$1 打开门，救出了被困者", "$1 打开舱口，救出了被困者", "$1 为 $2 进行急救", "$1 的漏洞已堵住", "$1 与 $2 之间的门被烧穿", "救生艇 $1 的吊艇绞车卡死", "直升机正在吊起 $1", "$1 / $2 已关闭$3", "获救：$1 / $2（$3）", "物品漂浮于 $1", "火势从 $1 蔓延到 $2", "1 处火源$1", "$1 处火源$2", "第$1号救生艇空艇浮起——落水者可以爬进去", "第$1号救生艇：吊艇架在撞击中变形——点击可帮助松开", "第$1号救生艇：吊艇架被巨浪打弯——点击可帮助松开", "$1被坠落的碎片砸伤", "$1发生恐慌：人们涌向出口", "门已变形：$1 / $2——有人被困。点击该门将其撬开", "门已撬开：$1恢复通行", "船仍浮在水面——$1人留在船上，将被救出", "$1的气垫正在逸出", "$1上方的舱口被气压冲开", "第$1号救生艇在仓促放下时倾覆——$2人落水"];
         if (L === 'zh') {
             DICT = DICT.map(function(p) {
                 return [p[0], ZHEN[p[1]] || p[1]];
+            });
+        }
+        if (L === 'ru') {
+            var RU = window.WB_RU || {};
+            DICT = DICT.map(function(p) {
+                return [p[0], RU[p[1]] || p[1]];
+            });
+            if (typeof ZHEN !== 'undefined')
+                ZHEN = null;
+        }
+        if (L === 'ru' && window.WB_RU_EXTRA) {
+            Object.keys(window.WB_RU_EXTRA).forEach(function(k) {
+                var hit = false;
+                for (var i = 0; i < DICT.length; i++) {
+                    if (DICT[i][0] === k) {
+                        DICT[i][1] = window.WB_RU_EXTRA[k];
+                        hit = true;
+                        break;
+                    }
+                }
+                if (!hit)
+                    DICT.push([k, window.WB_RU_EXTRA[k]]);
             });
         }
         var MAP = new Map();
@@ -888,6 +913,15 @@
         if (L === 'zh') {
             RULES = RULES.map(function(r, i) {
                 return [r[0], ZRULES[i] || r[1]];
+            });
+        }
+        if (L === 'ru' && WB_RU_RULES.length) {
+            // порядок совпадает с немецким списком — заменяем по индексу
+            RULES = RULES.map(function(r, i) {
+                var e = WB_RU_RULES[i];
+                if (Array.isArray(e))
+                    e = e[1];
+                return [r[0], typeof e === 'string' && e ? e : r[1]];
             });
         }
         var cache = new Map();
@@ -1001,7 +1035,7 @@
         });
         document.title = tr(document.title);
         var st = document.createElement('style');
-        st.textContent = '.mitem.lock::after{content:"🔒 ' + (L === 'zh' ? '完整版' : 'Full version') + '"!important}';
+        st.textContent = '.mitem.lock::after{content:"🔒 ' + (L === 'zh' ? '完整版' : L === 'ru' ? 'Полная версия' : 'Full version') + '"!important}';
         document.head.appendChild(st);
     }
     )();
