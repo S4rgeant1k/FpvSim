@@ -3484,6 +3484,7 @@
             BOATX.forEach( (x, i) => {
                 const b = {
                     x,
+                    no: i + 1,
                     style: (SHIP.boatStyles && SHIP.boatStyles[i]) || 'open',
                     cap: SHIP.boatCap,
                     occ: 0,
@@ -3712,6 +3713,26 @@
                     if (b.wy >= sy - 0.15)
                         b.wx += b.vx * dt;
                     b.tilt = Math.atan((seaYf(b.wx + 1.5) - seaYf(b.wx - 1.5)) / 3) + (low ? (b.sw || 0) * 0.7 : 0);
+                }
+            }
+            for (let i = 0; i < boats.length; i++) {
+                const p = boats[i];
+                if (p.state !== 'free')
+                    continue;
+                for (let j = i + 1; j < boats.length; j++) {
+                    const q = boats[j];
+                    if (q.state !== 'free')
+                        continue;
+                    const dx = q.wx - p.wx
+                      , min = 6.6;
+                    if (Math.abs(dx) < min && Math.abs(q.wy - p.wy) < 1.8) {
+                        const d = Math.abs(dx) < 1e-3 ? (i % 2 ? 1 : -1) : Math.sign(dx)
+                          , push = Math.min(2, (min - Math.abs(dx)) * 0.5);
+                        p.vx -= d * push * 0.8;
+                        q.vx += d * push * 0.8;
+                        p.wx -= d * push * dt * 1.5;
+                        q.wx += d * push * dt * 1.5;
+                    }
                 }
             }
         }
@@ -7903,8 +7924,7 @@
             const r = Math.random();
             return r < 0.4 ? 'storm' : r < 0.6 ? 'dawn' : r < 0.8 ? 'moon' : 'fog';
         }
-        let bloomC = null
-          , nightC = null
+        let nightC = null
           , NIGHT = false
           , nightStars = []
           , grainC = null
@@ -8040,9 +8060,6 @@
                     id.data[i + 3] = R() < 0.5 ? 0 : 34;
                 }
                 gg.putImageData(id, 0, 0);
-                bloomC = document.createElement('canvas');
-                bloomC.width = Math.max(8, Math.ceil(VW / 4));
-                bloomC.height = Math.max(8, Math.ceil(VH / 4));
             }
             NIGHT = !!(typeof SHIP !== 'undefined' && SHIP && (SHIP.deco === 'liner' || WXM === 'moon'));
             if (NIGHT) {
@@ -16231,9 +16248,24 @@
         }
         function drawBoat(b) {
             const st = b.style || 'open'
-              , occ = b.occ;
+              , occ = b.occ
+              , no = b.no || (boats.indexOf(b) + 1)
+              , tone = (no * 0.37) % 1
+              , shade = (hex, k) => {
+                const n = parseInt(hex.slice(1), 16)
+                  , m = v => Math.round(Math.max(0, Math.min(255, v * k))).toString(16).padStart(2, '0');
+                return '#' + m(n >> 16 & 255) + m(n >> 8 & 255) + m(n & 255);
+            }
+              , label = (x, y, size, col) => {
+                ctx.save();
+                ctx.font = 'bold ' + size + 'px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = col;
+                ctx.fillText(no, x, y);
+                ctx.restore();
+            };
             if (st === 'capsule') {
-                // geschlossenes Freifall-Rettungsboot
+                // Freifall-Kapsel: GFK-Rumpf mit Gelcoat-Verlauf, Spanten und Rahmenfenstern
                 ctx.beginPath();
                 ctx.moveTo(-2.5, 0.5);
                 ctx.lineTo(-2.6, -0.5);
@@ -16242,17 +16274,48 @@
                 ctx.quadraticCurveTo(2.7, -1.7, 2.9, -0.3);
                 ctx.lineTo(2.7, 0.5);
                 ctx.closePath();
-                ctx.fillStyle = '#e8651f';
+                const g = ctx.createLinearGradient(0, -1.8, 0, 0.5);
+                g.addColorStop(0, shade('#f07023', 1 + 0.08 * tone));
+                g.addColorStop(0.5, '#e8651f');
+                g.addColorStop(1, '#8f3a0c');
+                ctx.fillStyle = g;
                 ctx.fill();
-                ctx.strokeStyle = '#7a3a12';
+                ctx.strokeStyle = '#6f330e';
                 ctx.lineWidth = 0.08;
                 ctx.stroke();
+                ctx.save();
+                ctx.clip();
+                ctx.strokeStyle = 'rgba(70,32,10,0.4)';
+                ctx.lineWidth = 0.05;
+                ctx.beginPath();
+                for (let x = -2.1; x <= 2.4; x += 0.85) {
+                    ctx.moveTo(x, -1.85);
+                    ctx.lineTo(x - 0.12, 0.55);
+                }
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(255,206,150,0.55)';
+                ctx.lineWidth = 0.12;
+                ctx.beginPath();
+                ctx.moveTo(-2.15, -0.95);
+                ctx.quadraticCurveTo(-1.3, -1.72, 0.3, -1.7);
+                ctx.stroke();
+                ctx.restore();
                 ctx.fillStyle = '#f0e6d8';
                 ctx.fillRect(-2.5, -0.25, 5.3, 0.2);
+                ctx.fillStyle = 'rgba(60,28,8,0.5)';
+                ctx.fillRect(-2.5, -0.06, 5.3, 0.04);
                 for (let i = 0; i < 5; i++) {
                     const wx = -1.8 + i * 1.0;
+                    ctx.fillStyle = '#4a2c14';
+                    ctx.fillRect(wx - 0.36, -1.42, 0.72, 0.64);
                     ctx.fillStyle = '#2b4a5e';
                     ctx.fillRect(wx - 0.3, -1.35, 0.6, 0.5);
+                    ctx.strokeStyle = 'rgba(215,240,255,0.6)';
+                    ctx.lineWidth = 0.045;
+                    ctx.beginPath();
+                    ctx.moveTo(wx - 0.22, -1.27);
+                    ctx.lineTo(wx + 0.06, -1.27);
+                    ctx.stroke();
                     if (i < occ) {
                         ctx.fillStyle = '#e8c9a6';
                         ctx.beginPath();
@@ -16262,10 +16325,11 @@
                 }
                 ctx.fillStyle = '#ffd24a';
                 ctx.fillRect(-0.3, -2.0, 0.6, 0.2);
+                label(1.95, -0.55, 0.5, '#fff2d8');
                 return;
             }
             if (st === 'tender') {
-                // großes Tenderboot (weiß/orange, Fensterband)
+                // Tenderboot: lackierter weißer Rumpf mit Zierleiste, Fensterverglasung mit Rahmen
                 ctx.beginPath();
                 ctx.moveTo(-3.0, 0.65);
                 ctx.lineTo(-3.1, -0.35);
@@ -16274,16 +16338,24 @@
                 ctx.lineTo(3.2, -0.3);
                 ctx.lineTo(3.0, 0.65);
                 ctx.closePath();
-                ctx.fillStyle = '#eef1f4';
+                const g = ctx.createLinearGradient(0, -1.35, 0, 0.65);
+                g.addColorStop(0, '#f7f9fb');
+                g.addColorStop(0.6, '#e6eaee');
+                g.addColorStop(1, '#b9c2ca');
+                ctx.fillStyle = g;
                 ctx.fill();
-                ctx.strokeStyle = '#4a5560';
+                ctx.strokeStyle = '#3d4750';
                 ctx.lineWidth = 0.07;
                 ctx.stroke();
                 ctx.fillStyle = '#e8651f';
                 ctx.fillRect(-3.0, 0.05, 6.0, 0.6);
                 ctx.fillRect(-2.4, -1.5, 4.6, 0.18);
+                ctx.fillStyle = 'rgba(60,40,20,0.35)';
+                ctx.fillRect(-3.0, -0.02, 6.0, 0.07);
                 for (let i = 0; i < 7; i++) {
                     const wx = -2.3 + i * 0.78;
+                    ctx.fillStyle = '#3d4750';
+                    ctx.fillRect(wx - 0.28, -1.1, 0.56, 0.52);
                     ctx.fillStyle = '#2b4a5e';
                     ctx.fillRect(wx - 0.24, -1.05, 0.48, 0.45);
                     if (i < occ) {
@@ -16293,72 +16365,29 @@
                         ctx.fill();
                     }
                 }
-                return;
-            }
-            if (st === 'wood' || st === 'engel') {
-                // Titanic-Zeit: weiß gestrichenes Holzboot (Klinkerbau) bzw. Engelhardt-Faltboot mit Leinwandseiten
-                const eng = st === 'engel'
-                  , L = eng ? 2.5 : 2.9;
-                drawSitters(b, -L + 0.6, 0.8, 7, -1.2);
-                ctx.beginPath();
-                ctx.moveTo(-L, -0.8);
-                ctx.quadraticCurveTo(-L * 0.55, 0.75, 0, 0.75);
-                ctx.quadraticCurveTo(L * 0.55, 0.75, L, -0.8);
-                ctx.quadraticCurveTo(0, eng ? -0.4 : -0.28, -L, -0.8);
-                ctx.closePath();
-                ctx.fillStyle = '#f3f1ea';
-                ctx.fill();
-                ctx.strokeStyle = '#8f8a78';
-                ctx.lineWidth = 0.08;
-                ctx.stroke();
-                ctx.save();
-                ctx.clip();
-                ctx.strokeStyle = 'rgba(120,112,92,0.55)';
-                ctx.lineWidth = 0.04;
-                ctx.beginPath();
-                for (let k = 1; k <= 3; k++) {
-                    const yy = -0.8 + k * 0.38;
-                    ctx.moveTo(-L, -0.8 + k * 0.12);
-                    ctx.quadraticCurveTo(0, yy + 0.35, L, -0.8 + k * 0.12);
-                }
-                if (eng) {
-                    for (let x = -L + 0.5; x < L - 0.3; x += 0.7) {
-                        ctx.moveTo(x, -0.75);
-                        ctx.lineTo(x, -0.15);
-                    }
-                }
-                ctx.stroke();
-                ctx.restore();
-                ctx.strokeStyle = eng ? '#d9d2bd' : '#b08d58';
-                ctx.lineWidth = eng ? 0.14 : 0.12;
-                ctx.beginPath();
-                ctx.moveTo(-L, -0.8);
-                ctx.quadraticCurveTo(0, eng ? -0.4 : -0.28, L, -0.8);
-                ctx.stroke();
-                // Dollbord / Leinwandkante
-                ctx.strokeStyle = '#c9b88a';
-                ctx.lineWidth = 0.03;
-                ctx.beginPath();
-                ctx.moveTo(-L * 0.85, -0.55);
-                ctx.quadraticCurveTo(0, -0.05, L * 0.85, -0.55);
-                ctx.stroke();
-                // Greifleine
-                ctx.fillStyle = '#8a6a3a';
-                for (let k = -1; k <= 1; k++)
-                    ctx.fillRect(k * 1.2 - 0.35, -0.5, 0.7, 0.07);
-                // Duchten
-                drawOars(b, L);
+                label(-2.0, 0.45, 0.42, '#fff2d8');
                 return;
             }
             if (st === 'raft') {
                 if (b.state === 'ready' || b.state === 'stowed') {
-                    // Behälter vor dem Aufblasen
-                    ctx.fillStyle = '#e8651f';
+                    // Behälter: lackiertes Blech mit Rippen
+                    const g = ctx.createLinearGradient(0, -0.7, 0, 0.3);
+                    g.addColorStop(0, '#f5822f');
+                    g.addColorStop(1, '#b34c10');
+                    ctx.fillStyle = g;
                     ctx.beginPath();
                     ctx.ellipse(0, -0.2, 1.4, 0.5, 0, 0, 6.3);
                     ctx.fill();
-                    ctx.strokeStyle = '#7a3a12';
+                    ctx.strokeStyle = '#6f330e';
                     ctx.lineWidth = 0.07;
+                    ctx.stroke();
+                    ctx.strokeStyle = 'rgba(70,32,10,0.5)';
+                    ctx.lineWidth = 0.05;
+                    ctx.beginPath();
+                    for (let x = -1.0; x <= 1.0; x += 0.5) {
+                        ctx.moveTo(x, -0.68);
+                        ctx.lineTo(x, 0.28);
+                    }
                     ctx.stroke();
                     ctx.strokeStyle = '#1d232a';
                     ctx.lineWidth = 0.08;
@@ -16369,21 +16398,37 @@
                     ctx.lineTo(0.5, 0.3);
                     ctx.stroke();
                 } else {
-                    // aufgeblasene Rettungsinsel mit Dach
+                    // aufgeblasene Insel: Doppelrohr mit Segmenten, Streifendach
                     ctx.fillStyle = '#e8651f';
                     ctx.beginPath();
                     ctx.ellipse(0, 0, 2.2, 0.55, 0, 0, 6.3);
                     ctx.fill();
-                    ctx.strokeStyle = '#7a3a12';
+                    ctx.strokeStyle = '#6f330e';
                     ctx.lineWidth = 0.07;
                     ctx.stroke();
-                    ctx.fillStyle = '#f0a030';
+                    ctx.strokeStyle = 'rgba(255,190,120,0.6)';
+                    ctx.lineWidth = 0.06;
+                    ctx.beginPath();
+                    for (let x = -1.8; x <= 1.8; x += 0.6) {
+                        ctx.moveTo(x, -0.4);
+                        ctx.quadraticCurveTo(x + 0.15, 0, x, 0.4);
+                    }
+                    ctx.stroke();
                     ctx.beginPath();
                     ctx.moveTo(-1.9, -0.2);
                     ctx.quadraticCurveTo(0, -2.2, 1.9, -0.2);
                     ctx.closePath();
+                    ctx.fillStyle = '#f0a030';
                     ctx.fill();
+                    ctx.strokeStyle = '#6f330e';
+                    ctx.lineWidth = 0.07;
                     ctx.stroke();
+                    ctx.save();
+                    ctx.clip();
+                    ctx.fillStyle = 'rgba(255,245,230,0.85)';
+                    for (let x = -1.9; x <= 1.9; x += 0.76)
+                        ctx.fillRect(x, -2.2, 0.38, 2.1);
+                    ctx.restore();
                     ctx.fillStyle = '#e8c9a6';
                     for (let i = 0; i < Math.min(occ, 8); i++) {
                         ctx.beginPath();
@@ -16393,28 +16438,129 @@
                 }
                 return;
             }
+            if (st === 'wood' || st === 'engel') {
+                // Holzboot in Klinkerbauweise: Planken mit eigenem Ton je Boot, Kielband, Doukten
+                const eng = st === 'engel'
+                  , L = eng ? 2.5 : 2.9;
+                drawSitters(b, -L + 0.6, 0.8, 7, -1.2);
+                ctx.beginPath();
+                ctx.moveTo(-L, -0.8);
+                ctx.quadraticCurveTo(-L * 0.55, 0.75, 0, 0.75);
+                ctx.quadraticCurveTo(L * 0.55, 0.75, L, -0.8);
+                ctx.quadraticCurveTo(0, eng ? -0.4 : -0.28, -L, -0.8);
+                ctx.closePath();
+                ctx.fillStyle = eng ? '#c9b98f' : shade('#8a6238', 0.85 + 0.3 * tone);
+                ctx.fill();
+                ctx.strokeStyle = '#4c3720';
+                ctx.lineWidth = 0.08;
+                ctx.stroke();
+                ctx.save();
+                ctx.clip();
+                const E = k => -0.8 + k * 0.06
+                  , C = k => (eng ? -0.4 : -0.28) + k * 0.42;
+                for (let k = 0; k < 3; k++) {
+                    ctx.beginPath();
+                    ctx.moveTo(-L, E(k));
+                    ctx.quadraticCurveTo(0, C(k), L, E(k));
+                    ctx.lineTo(L, E(k + 1));
+                    ctx.quadraticCurveTo(0, C(k + 1), -L, E(k + 1));
+                    ctx.closePath();
+                    ctx.fillStyle = eng ? ['#cfc09a', '#c4b48a', '#d5c7a3'][k] : (k === 0 ? '#f3f1ea' : shade('#8a6238', 1 - k * 0.09 + 0.22 * tone));
+                    ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.moveTo(-L, E(3));
+                ctx.quadraticCurveTo(0, C(3), L, E(3));
+                ctx.lineTo(L, -0.8);
+                ctx.quadraticCurveTo(L * 0.55, 0.75, 0, 0.75);
+                ctx.quadraticCurveTo(-L * 0.55, 0.75, -L, -0.8);
+                ctx.closePath();
+                ctx.fillStyle = eng ? '#b3a378' : shade('#6f4c2e', 0.8 + 0.25 * tone);
+                ctx.fill();
+                ctx.strokeStyle = eng ? 'rgba(120,104,70,0.5)' : 'rgba(70,50,28,0.5)';
+                ctx.lineWidth = 0.035;
+                ctx.beginPath();
+                for (let k = 1; k <= 3; k++) {
+                    ctx.moveTo(-L, E(k));
+                    ctx.quadraticCurveTo(0, C(k), L, E(k));
+                }
+                ctx.stroke();
+                if (eng) {
+                    ctx.beginPath();
+                    for (let x = -L + 0.5; x < L - 0.3; x += 0.7) {
+                        ctx.moveTo(x, -0.75);
+                        ctx.lineTo(x, -0.15);
+                    }
+                    ctx.stroke();
+                }
+                ctx.strokeStyle = 'rgba(255,236,200,0.4)';
+                ctx.lineWidth = 0.08;
+                ctx.beginPath();
+                ctx.moveTo(-L * 0.7, 0.2);
+                ctx.quadraticCurveTo(0, 0.62, L * 0.7, 0.2);
+                ctx.stroke();
+                ctx.restore();
+                ctx.strokeStyle = eng ? '#d9d2bd' : '#b08d58';
+                ctx.lineWidth = eng ? 0.14 : 0.12;
+                ctx.beginPath();
+                ctx.moveTo(-L, -0.8);
+                ctx.quadraticCurveTo(0, eng ? -0.4 : -0.28, L, -0.8);
+                ctx.stroke();
+                ctx.strokeStyle = '#c9b88a';
+                ctx.lineWidth = 0.03;
+                ctx.beginPath();
+                ctx.moveTo(-L * 0.85, -0.55);
+                ctx.quadraticCurveTo(0, -0.05, L * 0.85, -0.55);
+                ctx.stroke();
+                ctx.fillStyle = '#8a6a3a';
+                for (let k = -1; k <= 1; k++)
+                    ctx.fillRect(k * 1.2 - 0.35, -0.5, 0.7, 0.07);
+                label(L * 0.62, -0.4, 0.4, eng ? '#6b5b3a' : '#5d4326');
+                drawOars(b, L);
+                return;
+            }
+            // Welin-Motorboot: GFK mit Gelcoat-Verlauf, Kielband, Doukten, Bugnummer
             drawSitters(b, -2.3, 0.75, 7, -0.95);
+            const hull = ['#d9732b', '#cf6a22', '#e07a2c', '#c9611d'][Math.floor(tone * 4) % 4];
             ctx.beginPath();
             ctx.moveTo(-2.7, -0.55);
             ctx.lineTo(2.7, -0.55);
             ctx.quadraticCurveTo(1.9, 0.65, 0, 0.65);
             ctx.quadraticCurveTo(-1.9, 0.65, -2.7, -0.55);
             ctx.closePath();
-            ctx.fillStyle = '#d9732b';
+            const g2 = ctx.createLinearGradient(0, -0.55, 0, 0.65);
+            g2.addColorStop(0, shade(hull, 1.15));
+            g2.addColorStop(0.55, hull);
+            g2.addColorStop(1, shade(hull, 0.55));
+            ctx.fillStyle = g2;
             ctx.fill();
-            ctx.strokeStyle = '#7a3a12';
+            ctx.strokeStyle = '#6f330e';
             ctx.lineWidth = 0.08;
             ctx.stroke();
+            ctx.save();
+            ctx.clip();
+            ctx.strokeStyle = 'rgba(255,214,160,0.5)';
+            ctx.lineWidth = 0.1;
+            ctx.beginPath();
+            ctx.moveTo(-2.2, -0.15);
+            ctx.quadraticCurveTo(0, 0.28, 2.2, -0.15);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(50,22,6,0.55)';
+            ctx.lineWidth = 0.14;
+            ctx.beginPath();
+            ctx.moveTo(-2.4, 0.28);
+            ctx.quadraticCurveTo(0, 0.78, 2.4, 0.28);
+            ctx.stroke();
+            ctx.restore();
             ctx.fillStyle = '#f0e6d8';
             ctx.fillRect(-2.55, -0.55, 5.1, 0.18);
-            ctx.strokeStyle = '#5a3a1a';
-            ctx.lineWidth = 0.06;
-            ctx.beginPath();
+            ctx.fillStyle = 'rgba(60,28,8,0.5)';
+            ctx.fillRect(-2.55, -0.38, 5.1, 0.04);
             for (let i = -2; i <= 2; i++) {
-                ctx.moveTo(i * 1.0, -0.55);
-                ctx.lineTo(i * 1.0, 0.3);
+                ctx.fillStyle = shade('#a8794a', 0.9 + 0.2 * tone);
+                ctx.fillRect(i * 1.1 - 0.45, -0.66, 0.9, 0.12);
             }
-            ctx.stroke();
+            label(1.9, -0.41, 0.4, '#7a3a12');
             drawOars(b, 2.7);
         }
         function drawDavit(b) {
@@ -18664,22 +18810,6 @@
                 ctx.fillStyle = 'rgba(0,8,14,' + dp + ')';
                 ctx.fillRect(0, 0, VW, VH);
             }
-            if (!lowQ && bloomC) {
-                // Bloom: helle Lichter (Fenster, Lampen, Feuer) strahlen weich aus
-                try {
-                    const bx = bloomC.getContext('2d');
-                    bx.globalCompositeOperation = 'copy';
-                    bx.filter = 'brightness(0.62) contrast(3.2) blur(2.4px)';
-                    bx.drawImage(cv, 0, 0, cv.width, cv.height, 0, 0, bloomC.width, bloomC.height);
-                    bx.filter = 'none';
-                    ctx.save();
-                    ctx.globalCompositeOperation = 'lighter';
-                    ctx.globalAlpha = NIGHT ? 0.3 : 0.22;
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.drawImage(bloomC, 0, 0, VW, VH);
-                    ctx.restore();
-                } catch (e) {}
-            }
             ctx.save();
             ctx.globalCompositeOperation = 'soft-light';
             ctx.fillStyle = WXM === 'dawn' ? 'rgba(255,150,90,0.18)' : WXM === 'fog' ? 'rgba(165,175,182,0.14)' : WXM === 'moon' ? 'rgba(70,100,160,0.18)' : NIGHT ? 'rgba(30,60,100,0.16)' : 'rgba(40,90,130,0.14)';
@@ -18688,7 +18818,7 @@
             // dezente Farbgebung
             ctx.drawImage(vigC, 0, 0, VW, VH);
             if (grainC && !lowQ) {
-                ctx.globalAlpha = NIGHT ? 0.55 : 0.22;
+                ctx.globalAlpha = NIGHT ? 0.28 : 0.1;
                 const ox2 = (Math.random() * 192) | 0
                   , oy2 = (Math.random() * 192) | 0;
                 for (let y = -oy2; y < VH; y += 192)
