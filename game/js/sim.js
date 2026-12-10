@@ -22661,7 +22661,7 @@
             let t = 0;
             for (const s of SHIPS)
                 for (const p of STAR_PRE) {
-                    if (demo && (s !== SHIPS[0] || p !== 'torp'))
+                    if (demo && p !== 'torp')
                         continue;
                     t += STARS[s.key + '|' + p] | 0;
                 }
@@ -22775,7 +22775,7 @@
               , h = dHash(k)
               , demo = isDemoBuild();
             const pres = demo ? ['torp'] : ['torp', 'engine', 'fire', 'visor', 'titanic', 'collision', 'storm']
-              , si = demo ? 0 : h % SHIPS.length
+              , si = h % SHIPS.length
               , pre = pres[(h >>> 8) % pres.length];
             const liner = SHIPS[si] && SHIPS[si].deco === 'liner'
               , wx = liner ? 'liner' : pre === 'storm' ? 'storm' : ['dawn', 'moon', 'fog', 'storm'][(h >>> 24) % 4];
@@ -24143,6 +24143,8 @@
         }
         /* Handy: gesperrte Schiffe und Szenarien kompakt (Zeile „+5 Schiffe …“ / Kachel „+6 Szenarien“), Desktop behält die Karten */
         function demoMoreRow() {
+            // alle Schiffe sind freigeschaltet – Zeile „+5 Schiffe in der Vollversion“ entfällt
+            return;
             const L = $('mlist');
             if (!L || L.querySelector('.mmore'))
                 return;
