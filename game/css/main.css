@@ -3976,13 +3976,54 @@ html[lang="ru"] #ttl .t4 {
 /* мобильный экран: все 6 кораблей и все сценарии видны без прокрутки */
 @media(max-width: 480px) {
     #menu .mitem {
-        padding-top: 2px!important;
-        padding-bottom: 2px!important
+        padding-top: 0!important;
+        padding-bottom: 0!important;
+        gap: 7px!important;
+        min-height: 31px
     }
 
     #menu .mitem canvas {
-        width: 78px!important;
-        height: 30px!important
+        width: 54px!important;
+        height: 20px!important
+    }
+
+    #menu .mitem .mname {
+        font-size: 12.5px
+    }
+
+    #menu .mitem .mmeta {
+        font-size: 9.5px
+    }
+
+    #menu .mtile {
+        min-height: 30px!important;
+        padding: 2px 4px!important
+    }
+
+    #menu .mtile .mtm {
+        font-size: 8.5px
+    }
+
+    #menu .mtile b {
+        font-size: 10px
+    }
+
+    #menu .mitem .mname {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 5px;
+        line-height: 1.2
+    }
+
+    #menu .mitem .exb.shp {
+        font-size: 7px;
+        margin: 0;
+        padding: 0 3px
+    }
+
+    #menu .mitem .mmeta {
+        font-size: 10.5px
     }
 
     #menu .mitem .msub,.mitem .mmeta {
@@ -4000,5 +4041,175 @@ html[lang="ru"] #ttl .t4 {
 
     .mtile b {
         font-size: 10.5px
+    }
+}
+
+/* метка «эксклюзив» у сценариев и кораблей */
+.exb {
+    display: inline-block;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    padding: 0 4px;
+    margin-left: 5px;
+    border-radius: 4px;
+    color: #1b1204;
+    background: linear-gradient(90deg,#ffd77a,#e0a030);
+    vertical-align: middle;
+    white-space: nowrap
+}
+
+.exb.shp {
+    font-size: 8.5px;
+    margin-left: 6px;
+    vertical-align: 1px
+}
+
+.mtile.ex {
+    border-color: rgba(224,160,48,.55)!important;
+    background: linear-gradient(180deg,rgba(224,160,48,.09),rgba(255,255,255,.03))!important
+}
+
+.mtile.ex .exb {
+    font-size: 7px;
+    padding: 0 3px;
+    margin: 0 0 1px
+}
+
+.mtile.ex b {
+    padding-right: 0
+}
+
+#ctl [data-pre] .exb {
+    margin-left: 4px;
+    font-size: 7.5px
+}
+
+/* 15 сценариев в меню: компактная сетка, чтобы всё влезало без прокрутки */
+@media(min-width: 481px) {
+    #menu #mTiles {
+        grid-template-columns: repeat(5,minmax(0,1fr))!important;
+        gap: 4px!important
+    }
+
+    #menu .mtile {
+        min-height: 33px;
+        padding: 3px 4px!important;
+        gap: 0!important
+    }
+
+    #menu .mtile b {
+        font-size: 10px;
+        line-height: 1.1;
+        -webkit-line-clamp: 2
+    }
+
+    #menu .mtile .mtm {
+        font-size: 9px
+    }
+
+    #menu .mtile.ex .exb {
+        font-size: 6.5px;
+        padding: 0 2px;
+        margin: 0 0 1px
+    }
+
+    #menu .mtile.ex b {
+        padding-right: 0
+    }
+
+    #menu .mitem {
+        padding-top: 3px!important;
+        padding-bottom: 3px!important
+    }
+
+    #menu .mitem canvas {
+        height: 40px!important
+    }
+}
+
+/* 8 кораблей в меню: две колонки на широких экранах */
+@media(min-width: 900px) {
+    #menu #mlist {
+        display: grid!important;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 4px!important;
+        align-content: start
+    }
+
+    #menu #mlist .mitem {
+        padding: 3px 6px!important;
+        gap: 7px!important;
+        min-height: 42px;
+        align-items: center
+    }
+
+    #menu #mlist .mitem .mname {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 5px;
+        line-height: 1.25
+    }
+
+    #menu #mlist .mitem .exb.shp {
+        font-size: 7px;
+        margin: 0;
+        padding: 0 3px
+    }
+
+    #menu #mlist .mitem canvas {
+        width: 62px!important;
+        height: 26px!important
+    }
+
+    #menu #mlist .mitem .mname {
+        font-size: 12px
+    }
+
+    #menu #mlist .mitem .mmeta {
+        font-size: 10px
+    }
+
+    #menu #mlist .mitem .mdim {
+        display: none!important
+    }
+}
+
+/* телефон: 8 кораблей и 15 сценариев — уменьшаем верх и шрифты, чтобы влезло */
+@media(max-width: 480px) {
+    #ttl {
+        display: none!important
+    }
+
+    #menu .mhead {
+        flex-wrap: wrap;
+        gap: 2px 8px!important
+    }
+
+    #menu .mtitle {
+        font-size: 13px!important
+    }
+
+    #menu .msub {
+        font-size: 10px!important
+    }
+
+    #mDaily {
+        padding: 4px 7px!important;
+        margin-bottom: 4px!important;
+        font-size: 10.5px!important
+    }
+}
+
+@media(max-width: 480px) and (max-height: 900px) {
+    #menu {
+        padding: 4px!important
+    }
+
+    #menu .mcard {
+        padding: 6px 8px!important
     }
 }

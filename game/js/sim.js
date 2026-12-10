@@ -60,6 +60,8 @@
         const RW = 8
           , RH = 3.2
           , BED = 170;
+        // Exklusivные сценарии (метка «Exklusiv» в меню и в панели)
+        const EXCL_PRE = ['mine', 'boiler', 'gas', 'rogue', 'tug', 'mutiny', 'caps'];
         const NCOL = 16
           , COLW = RW / NCOL;
         // Feinraster: 16 Wassersäulen je Raum
@@ -506,7 +508,87 @@
                 anti: '#7a2a22'
             },
             prev: [[-11.6, -5.6, -4.4, -3.2, '#c9c6bb'], [-10.6, -7.8, -5.4, -5.6, '#c9c6bb'], [-9.7, -10.4, -7.7, -5.6, '#c0562a'], [2.0, -3.9, 7.0, -3.2, '#2d3b2f']]
+        }, {
+            key: 'kaskade',
+            excl: true,
+            name: 'MT Kaskade',
+            type: 'Produktentanker',
+            nc: 7,
+            nr: 3,
+            kd: 1.35,
+            bowExt: 4.2,
+            shape: 'coaster',
+            draft: 0.48,
+            crew: 24,
+            boatCap: 12,
+            boats: [-9.5, 7.5],
+            boatStyles: ['closed', 'closed'],
+            names: [['Ruderraum', 'Maschinenraum', 'Generatorraum', 'Pumpenraum', 'Ladetank 1', 'Ladetank 2', 'Bugtank'], ['Mannschaftsraum', 'Werkstatt', 'Kombüse', 'Messe', 'Ladetank 3', 'Ladetank 4', 'Lager Bug'], ['Kabinen', 'Krankenstation', 'Funkraum', 'Offiziersmesse', 'Lager', 'Ankerwinde', 'Kombüse Trocken']],
+            dry: [[12, 26, 20, 20, 30, 30, 10], [6, 6, 5, 8, 5, 5, 5], [5, 5, 4, 5, 5, 5, 4]],
+            bulk: 4.6,
+            boatLift: 1.4,
+            funnel: [-11.6, -12.4],
+            funnels: [[-11.6, -12.4]],
+            hull: {
+                top: '#31383f',
+                bot: '#1b2026',
+                anti: '#65301f'
+            },
+            pal: {
+                room: ['#0c1116', '#0f161c', '#121a21'],
+                wall: '#5b6570'
+            },
+            hullText: {
+                s: 'KASKADE',
+                size: 0.5
+            },
+            bulb: {
+                rx: 1.9,
+                ry: 0.8
+            },
+            prev: [[-17.5, -5.6, 12.5, -3.2, '#9aa4ad'], [-15.5, -7.9, 8.5, -5.6, '#9aa4ad'], [-13.6, -12.4, -9.6, -7.9, '#b8bec4'], [9.0, -6.4, 14.0, -3.2, '#7d8890'], [3.0, -6.6, 7.6, -3.2, '#c0392b']]
+        }, {
+            key: 'polaris',
+            excl: true,
+            name: 'NS Polarist',
+            type: 'Arktischer Eisbrecher',
+            nc: 6,
+            nr: 4,
+            kd: 1.55,
+            bowExt: 3.2,
+            shape: 'coaster',
+            draft: 0.44,
+            crew: 32,
+            boatCap: 14,
+            boats: [-12, -3, 9],
+            boatStyles: ['closed', 'closed', 'closed'],
+            names: [['Ruderraum', 'Maschinenraum', 'Generatorraum', 'Tankraum', 'Frachtraum', 'Bugtank'], ['Mannschaftsraum', 'Werkstatt', 'Kombüse', 'Lager', 'Crew-Kabinen', 'Lager Bug'], ['Kabinen', 'Messe', 'Krankenstation', 'Salon', 'Offiziersmesse', 'Funkraum'], ['Lounge', 'Bibliothek', 'Kasino', 'Lager', 'Ankerwinde', 'Wetterwarte']],
+            dry: [[14, 26, 18, 16, 16, 8], [8, 7, 6, 6, 6, 5], [5, 5, 4, 5, 5, 5], [5, 4, 4, 4, 4, 5]],
+            bulk: 5.2,
+            boatLift: 1.8,
+            funnel: [-4.4, -13.2],
+            funnels: [[-4.4, -13.2]],
+            hull: {
+                top: '#b2372c',
+                bot: '#8d2a22',
+                anti: '#20262b'
+            },
+            pal: {
+                room: ['#0e1418', '#111a1f', '#141f25', '#16232a'],
+                wall: '#66707a'
+            },
+            hullText: {
+                s: 'POLARIS',
+                size: 0.5
+            },
+            bulb: {
+                rx: 2.2,
+                ry: 0.9
+            },
+            lamp: 'cool',
+            prev: [[-15, -6.4, 13, -4.0, '#e8e6e0'], [-12.5, -9.0, 10.2, -6.4, '#e8e6e0'], [-9.0, -11.6, 6.4, -9.0, '#dfdcd4'], [-6.2, -13.2, -2.6, -11.6, '#b2372c'], [-11.0, -13.4, -7.6, -11.6, '#2f3a42']]
         }];
+
 
         function addStatic(x, y, m) {
             Ms += m;
@@ -871,7 +953,14 @@
                 engine: 0.6,
                 titanic: 0.25,
                 collision: 0.34,
-                storm: 0.45
+                storm: 0.45,
+                mine: 0.5,
+                boiler: 0.42,
+                gas: 0.38,
+                rogue: 0.55,
+                tug: 0.62,
+                mutiny: 0.34,
+                caps: 0.7
             })[key] || 1;
             if (typeof SHIP !== 'undefined' && SHIP && SHIP.key === 'atlantica')
                 P.kf *= 0.7;
@@ -958,6 +1047,85 @@
                     closeRow: -1,
                     burst: null,
                     sea: 0.85
+                };
+            }
+            if (key === 'mine') {
+                // Minentreffer am Heck: großes Loch + Druckwelle durch die Welle
+                const h = [R(NC - 2, 0, 0.5, 0.45, 0.7), R(NC - 2, 1, 0.6, 0.5, 0.4)];
+                return {
+                    holes: h,
+                    closeRow: 0,
+                    burst: [h[0][0], h[0][1]],
+                    sea: 0.35
+                };
+            }
+            if (key === 'boiler') {
+                // Kesselexplosion: Loch unter der Wasserlinie + Feuer in der Kesselreihe
+                const bi = rooms.findIndex(r => /Kessel/i.test(r.name))
+                  , ci = bi >= 0 ? bi % NC : E;
+                const h = [R(ci, 0, 0.5, 0.35, 0.55), R(ci, 0, 0.75, 0.6, 0.3)];
+                const fr = [bi >= 0 ? bi : SHIP.eng];
+                fr.push(Math.min(fr[0] + 1, NC * NR - 1));
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: [h[0][0], h[0][1]],
+                    fire: fr,
+                    sea: 0.2
+                };
+            }
+            if (key === 'gas') {
+                // Gasexplosion im Laderaum: Deck aufgerissen, Feuer, kein Wasser
+                const ci = Math.min(NC - 2, Math.round(NC * 0.35));
+                return {
+                    holes: [],
+                    closeRow: -1,
+                    burst: [rooms[(NR - 1) * NC + ci].pcx, rooms[(NR - 1) * NC + ci].pcy],
+                    fire: [(NR - 1) * NC + ci, (NR - 2) * NC + ci],
+                    sea: 0.3
+                };
+            }
+            if (key === 'rogue') {
+                // Monsterwelle: Aufbauten zertrümmert, Wasser dringt von oben ein
+                const h = [R(NC - 2, NR - 1, 0.5, 0.5, 0.5), R(1, Math.max(0, NR - 2), 0.4, 0.6, 0.4), R(NC - 2, 0, 0.4, 0.7, 0.3)];
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: [h[0][0], h[0][1]],
+                    sea: 0.95
+                };
+            }
+            if (key === 'tug') {
+                // Rumpfbruch mittschiffs: трещина по днищу на всю ширину
+                const mc = Math.max(1, Math.floor(NC / 2))
+                  , h = [R(mc, 0, 0.5, 0.7, 0.6), R(mc - 1, 0, 0.5, 0.8, 0.45), R(mc, 1, 0.5, 0.5, 0.35)];
+                return {
+                    holes: h,
+                    closeRow: mc,
+                    burst: [h[0][0], h[0][1]],
+                    sea: 0.6
+                };
+            }
+            if (key === 'mutiny') {
+                // Meuterei: Schotten zu, Boote blockiert – und ein Leck, das niemand meldet
+                const h = [R(Math.max(0, E - 1), 0, 0.6, 0.6, 0.28)];
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: null,
+                    sea: 0.45,
+                    mutiny: true
+                };
+            }
+            if (key === 'caps') {
+                // Kentern im Orkan: Brecher gehen über die Decksluken
+                const h = [R(NC - 2, NR - 1, 0.5, 0.5, 0.6), R(1, NR - 1, 0.5, 0.5, 0.55), R(NC - 2, NR - 2, 0.5, 0.6, 0.45)];
+                return {
+                    holes: h,
+                    closeRow: -1,
+                    burst: null,
+                    sea: 1,
+                    caps: true
                 };
             }
             return {
@@ -7530,6 +7698,20 @@
             if (P.spill)
                 for (const sp of spills)
                     sp.on = true;
+            if (P.mutiny) {
+                // Meuterei: Crew hat alle Schotten dichtgemacht, Boote sind blockiert
+                for (const d of doors)
+                    if (!d.perm) {
+                        d.open = false;
+                        d.pos = 0;
+                    }
+                for (const b of boats)
+                    b.jamT = rnd(90, 150);
+                setTimeout( () => logEv('Die Crew meutert – Schotten zu, Boote blockiert', 'mut', 999), 900);
+            }
+            if (P.caps)
+                for (const b of boats)
+                    b.jamT = rnd(30, 70);
             if (P.fire)
                 for (const ri of P.fire) {
                     const rm = rooms[ri];
@@ -9953,6 +10135,12 @@
         $('bPause').addEventListener('click', togglePause);
         document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => setSpeed(+b.dataset.sp)));
         $('bReset').addEventListener('click', () => reset());
+        document.querySelectorAll('#ctl [data-pre]').forEach(b => {
+            const p = b.dataset.pre;
+            if (EXCL_PRE.indexOf(p) >= 0 && !b.querySelector('.exb'))
+                b.insertAdjacentHTML('beforeend', ' <span class="exb">Exklusiv</span>');
+        }
+        );
         document.querySelectorAll('[data-pre]').forEach(b => b.addEventListener('click', () => {
             document.querySelectorAll('[data-pre]').forEach(x => x.classList.toggle('on', x === b));
             if (tutStep)
@@ -19772,7 +19960,7 @@
             };
         }
         /* ---- Sterne ---- */
-        const STAR_PRE = ['torp', 'engine', 'fire', 'visor', 'titanic'];
+        const STAR_PRE = ['torp', 'engine', 'fire', 'visor', 'titanic', 'collision', 'storm', 'mine', 'boiler', 'gas', 'rogue', 'tug', 'mutiny', 'caps'];
         /* Stufen: Schwellen für 1/2/3 Sterne und Anzahl Rettungen */
         const STAR_LV = [{
             t: [0.65, 0.85, 0.95],
@@ -20329,9 +20517,16 @@
             visor: 'Bug eingedrückt',
             titanic: 'Eisberg-Kollision',
             collision: 'Kollision mittschiffs',
-            storm: 'Sturmschaden'
+            storm: 'Sturmschaden',
+            mine: 'Minentreffer',
+            boiler: 'Kesselexplosion',
+            gas: 'Gasexplosion im Laderaum',
+            rogue: 'Monsterwelle',
+            tug: 'Rumpfbruch',
+            mutiny: 'Meuterei',
+            caps: 'Kentern im Orkan'
         }
-          , REP_PRE = ['torp', 'engine', 'fire', 'visor', 'titanic', 'collision', 'storm'];
+          , REP_PRE = ['torp', 'engine', 'fire', 'visor', 'titanic', 'collision', 'storm', 'mine', 'boiler', 'gas', 'rogue', 'tug', 'mutiny', 'caps'];
         const REP_LOCK = p => false;
         function repFillSel() {
             const sel = $('repPre');
@@ -22417,7 +22612,7 @@
                 cvp.height = 96;
                 drawPreview(cvp, def);
                 const tx = document.createElement('div');
-                tx.innerHTML = '<div class="mname">' + def.name + '</div><div class="mmeta">' + def.type + '<span class="mdim"><br>' + Math.round(shipLen(def)) + ' m · ' + def.nr + ' Decks · ' + def.crew + ' Besatzung</span></div>';
+                tx.innerHTML = '<div class="mname">' + def.name + (def.excl ? '<span class="exb shp">Exklusiv</span>' : '') + '</div><div class="mmeta">' + def.type + '<span class="mdim"><br>' + Math.round(shipLen(def)) + ' m · ' + def.nr + ' Decks · ' + def.crew + ' Besatzung</span></div>';
                 {
                     const nm = tx.querySelector('.mname')
                       , st = document.createElement('span');
@@ -22594,7 +22789,14 @@
             visor: 'Bugschaden',
             titanic: 'Eisberg',
             collision: 'Kollision',
-            storm: 'Sturmschaden'
+            storm: 'Sturmschaden',
+            mine: 'Seemine',
+            boiler: 'Kesselbruch',
+            gas: 'Gasexplosion',
+            rogue: 'Monsterwelle',
+            tug: 'Rumpfbruch',
+            mutiny: 'Meuterei',
+            caps: 'Kentern'
         };
         function preShort(p) {
             return (p === 'torp' && SHIP && SHIP.key === 'seeschwalbe') ? 'Seemine' : PRE_SHORT[p];
@@ -22659,7 +22861,8 @@
                             bd = '<i class="bd" title="Bestandene Herausforderungen">' + '◆'.repeat(nb) + '</i>';
                     }
                 }
-                h += '<button type="button" role="radio" aria-checked="' + (p === cur) + '" class="mtile' + (p === cur ? ' on' : '') + (lk ? ' lk' : '') + (p === rp ? ' rec' : '') + '" data-v="' + p + '" title="' + preLong(p) + '"><b>' + preShort(p) + '</b><span class="mtm">' + (lk ? '🔒 Vollversion' : m) + '</span>' + bd + '</button>';
+                const ex = EXCL_PRE.indexOf(p) >= 0;
+                h += '<button type="button" role="radio" aria-checked="' + (p === cur) + '" class="mtile' + (p === cur ? ' on' : '') + (lk ? ' lk' : '') + (p === rp ? ' rec' : '') + (ex ? ' ex' : '') + '" data-v="' + p + '" title="Exklusiv · ' + preLong(p) + '"><b>' + preShort(p) + '</b><span class="mtm">' + (ex ? '<span class="exb">Exklusiv</span>' : (lk ? '🔒 Vollversion' : m)) + '</span>' + bd + '</button>';
             }
             box.innerHTML = h;
             mChalUI();
