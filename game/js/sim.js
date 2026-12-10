@@ -394,6 +394,7 @@
             boatCap: 12,
             boats: [-4, 12.5],
             names: [['Maschinenraum', 'Laderaum 1', 'Laderaum 2', 'Bugtank'], ['Krankenstation', 'Laderaum 1 (oben)', 'Laderaum 2 (oben)', 'Ankerwinde']],
+            dry: [[10,26,26,14],[5,6,6,4]],
             bulk: 4.2,
             funnel: [-12.7, -11.0],
             funnels: [[-12.7, -11.0]],
@@ -417,6 +418,7 @@
             boatCap: 16,
             boats: [-20, -8, 3.5, 22],
             names: [['Ruderraum', 'Maschinenraum', 'Generatorraum', 'Frachtraum', 'Tankraum', 'Bugstrahlraum'], ['Mannschaftsraum', 'Werkstatt', 'Kombüse', 'Lager', 'Crew-Kabinen', 'Lager Bug'], ['Kabinen Heck', 'Kabinen', 'Restaurant', 'Kabinen', 'Kabinen', 'Kabinen Bug'], ['Lounge', 'Krankenstation', 'Theater', 'Funkraum', 'Offiziersmesse', 'Ankerwinde']],
+            dry: [[10,18,12,14,12,5],[6,6,6,5,5,4],[4,4,6,5,4,4],[4,4,6,4,4,5]],
             bulk: 5.5,
             funnel: [-9.8, -18.2],
             funnels: [[-9.8, -18.2], [-3, -18.2]],
@@ -440,6 +442,7 @@
             boatCap: 14,
             boats: [-19, -9.5, 0, 9.5, 19],
             names: [['Ruderraum', 'Maschinenraum', 'Generatorraum', 'Tankraum', 'Tankraum', 'Bugstrahlraum'], ['Fahrzeugdeck', 'Fahrzeugdeck', 'Fahrzeugdeck', 'Fahrzeugdeck', 'Fahrzeugdeck', 'Fahrzeugdeck'], ['Salon', 'Restaurant', 'Krankenstation', 'Café', 'Offiziersmesse', 'Ankerwinde']],
+            dry: [[10,18,12,12,12,5],[16,16,16,16,16,16],[5,6,4,5,4,5]],
             bulk: 4.0,
             funnel: [-8.5, -14.4],
             funnels: [[-8.5, -14.4], [-5, -14.4]],
@@ -464,6 +467,7 @@
             boatLift: 3.2,
             boats: [-40, -34, -28, -22, -16.4, 12, 18, 24, 30, 36],
             names: [['Ruderraum', 'Wellentunnel', 'Frachtraum 3', 'Lager', 'Generatorraum', 'Turbinenraum', 'Maschinenraum', 'Kesselraum 1', 'Kesselraum 2', 'Kesselraum 3', 'Kesselraum 4', 'Kesselraum 5', 'Kohlenbunker', 'Postraum', 'Frachtraum 2', 'Frachtraum', 'Frachtraum 1', 'Bugtank'], ['Mannschaftsraum', 'Kabinen 3. Klasse', 'Lager', 'Speisesaal 3. Klasse', 'Kombüse', 'Werkstatt', 'Crew-Kabinen', 'Große Treppe', 'Lager', 'Mannschaftsraum', 'Speisesaal 3. Klasse', 'Große Treppe', 'Kombüse', 'Lager', 'Kabinen 3. Klasse', 'Crew-Kabinen', 'Mannschaftsraum', 'Lager Bug'], ['Kabinen Heck', 'Kabinen 2. Klasse', 'Speisesaal 2. Klasse', 'Kabinen 2. Klasse', 'Kabinen 2. Klasse', 'Salon', 'Kabinen 1. Klasse', 'Große Treppe', 'Restaurant', 'Speisesaal 1. Klasse', 'Kabinen 1. Klasse', 'Große Treppe', 'Kabinen 1. Klasse', 'Kabinen 1. Klasse', 'Restaurant', 'Kabinen 3. Klasse', 'Kabinen 3. Klasse', 'Kabinen Bug'], ['Kabinen 2. Klasse', 'Rauchsalon', 'Lounge', 'Krankenstation', 'Kabinen 1. Klasse', 'Salon', 'Kabinen 1. Klasse', 'Große Treppe', 'Bibliothek', 'Lounge', 'Kabinen 1. Klasse', 'Große Treppe', 'Funkraum', 'Offiziersmesse', 'Crew-Kabinen', 'Mannschaftsraum', 'Lager', 'Ankerwinde']],
+            dry: [[9,14,26,26,10,26,26,18,26,26,26,26,14,10,20,20,20,8],[5,6,4,12,8,8,6,14,6,5,12,14,8,6,6,6,5,4],[4,6,10,6,6,8,5,14,10,12,5,14,5,5,10,4,4,4],[6,8,12,4,5,8,5,14,8,8,5,14,5,4,5,5,4,5]],
             bulk: 4.3,
             funnel: [-13.74, -21.8],
             funnels: [[-13.74, -21.8], [-0.34, -21.8], [13.06, -21.8], [26.46, -21.8]],
@@ -492,6 +496,7 @@
             boatCap: 10,
             boats: [2.5],
             names: [['Maschinenraum', 'Fischraum', 'Netzlast'], ['Mannschaftsraum', 'Verarbeitung', 'Ankerwinde']],
+            dry: [[8,16,10],[5,8,4]],
             bulk: 3.6,
             funnel: [-8.7, -11.0],
             funnels: [[-8.7, -11.0]],
@@ -541,6 +546,21 @@
         }
         function buildShip(def) {
             SHIP = def;
+            // Fehlende Kernraeume aus den Raumnamen ableiten (Schiffe ohne Rohdaten)
+            if (def.eng === undefined || def.eng === null) {
+                const flat = [].concat(...def.names);
+                const i = flat.findIndex(n => /Maschinenraum|Turbinenraum|Motor/i.test(n));
+                def.eng = i >= 0 ? i : 0;
+            }
+            if (def.gen === undefined || def.gen === null) {
+                const flat = [].concat(...def.names);
+                const i = flat.findIndex(n => /Generator|Kessel/i.test(n));
+                def.gen = i >= 0 ? i : def.eng;
+            }
+            if (def.radio === undefined || def.radio === null) {
+                const flat = [].concat(...def.names);
+                def.radio = flat.findIndex(n => /Funkraum/i.test(n));
+            }
             NC = def.nc;
             NR = def.nr;
             HX = NC * RW / 2;
@@ -550,6 +570,15 @@
             YBOT = NR * RH / 2;
             BOATY = YTOP - 1.2;
             HULL = makeHull(NC, NR, KD, def.bowExt, def.shape);
+            // Mast/Positionslicht ohne Rohdaten: vor dem ersten Schornstein bzw. am Bug
+            {
+                const fl = (def.funnels && def.funnels[0]) || def.funnel || [-HX * 0.3, YTOP];
+                const fx = fl[0], fy = fl[1];
+                if (!def.mast)
+                    def.mast = [fx + 4.5, Math.min(fy, YTOP - 3.0)];
+                if (!def.beacon)
+                    def.beacon = [X0 + NC * RW * 0.78, Math.min(fy, YTOP - 3.0)];
+            }
             HALVES = HULL.map( (_, i) => edgeHalf(i, i === 0 ? 0 : 0.3));
             // Deck: t=0, übrige Kanten: 0.3 m Außenhaut
             INNER = clipToHull([[-80, YTOP - 8], [80, YTOP - 8], [80, YBOT + 10], [-80, YBOT + 10]]);
@@ -613,7 +642,12 @@
                 }
             CAPTOT = rooms.reduce( (a, r) => a + r.cap, 0);
             {
-                const bd = def.bridgeDeck;
+                const bd = def.bridgeDeck || (def.bridgeDeck = {
+                    x0: Math.round(-shipLen(def) * 0.06),
+                    x1: Math.round(-shipLen(def) * 0.06) + 6.5,
+                    y: -7.6,
+                    stair: Math.round(-shipLen(def) * 0.06) + 1.8
+                });
                 BRIDGEY = bd.y;
                 bridgeRoom = {
                     name: 'Brücke',
@@ -820,7 +854,7 @@
             for (const rm of rooms)
                 addStatic(rm.pcx, Math.min(rm.pcy + 0.6, rm.y1 - 0.3), rm.dry);
             BOATX.forEach(x => addStatic(x, BOATY, 1.5));
-            for (const e of def.extras)
+            for (const e of (def.extras || []))
                 addStatic(e[0], e[1], e[2]);
             calibrate(def.draft);
             BEDPTS = [];
@@ -5041,7 +5075,7 @@
                     const vz = visionScan(a)
                       , hs = hearScan(a);
                     const eroom = rooms[SHIP.eng]
-                      , groom = rooms[SHIP.gen];
+                      , groom = rooms[SHIP.gen] || rooms[0];
                     a.hearK = a.hearK || rnd(0.8, 1.3);
                     const thr = 0.1 * (a.old ? 1.6 : 1) * a.hearK * (alarmed ? 1.6 : 1) * (engineOn && (a.room === eroom || a.room === groom) ? 2 : 1);
                     if (vz.danger > 0.12) {
@@ -6069,8 +6103,8 @@
                     rm.v0 = rm.V;
                 }
             }
-            const g = rooms[SHIP.gen]
-              , e = rooms[SHIP.eng];
+            const g = rooms[SHIP.gen] || rooms[0]
+              , e = rooms[SHIP.eng] || rooms[0];
             const zAt = (x, y) => -(oy + SIN * x + COS * y);
             const sparkAt = (x, y, n) => {
                 burst(x, y, n);
@@ -11780,7 +11814,10 @@
             // Wulstbug
             ctx.fillStyle = hc.anti;
             ctx.beginPath();
-            ctx.ellipse(HX - 0.4, YBOT - 0.3, SHIP.bulb.rx, SHIP.bulb.ry, -0.38, 0, 6.3);
+            {
+                const bulb = SHIP.bulb || { rx: 1.6, ry: 0.7 };
+                ctx.ellipse(HX - 0.4, YBOT - 0.3, bulb.rx, bulb.ry, -0.38, 0, 6.3);
+            }
             ctx.fill();
             ctx.lineWidth = 0.1;
             ctx.stroke();
@@ -11809,12 +11846,14 @@
             }
             {
                 // Schiffsname am Bug (an der Stevenkante entlang)
-                const t = SHIP.hullText;
-                ctx.save();
-                ctx.translate(HULL[1][0] - 0.4, YTOP + t.size * 1.3);
-                ctx.rotate(0.18);
-                txt(t.s, -t.s.length * t.size * 0.55, 0, t.size, SHIP.deco === 'cruise' ? '#1f3358' : 'rgba(240,235,220,0.9)');
-                ctx.restore();
+                const t = SHIP.hullText || { s: (SHIP.name || '').replace(/^(SS|MV|MS|RMS|FK|FV)\s+/, '').toUpperCase(), size: 0.5 };
+                if (t.s) {
+                    ctx.save();
+                    ctx.translate(HULL[1][0] - 0.4, YTOP + t.size * 1.3);
+                    ctx.rotate(0.18);
+                    txt(t.s, -t.s.length * t.size * 0.55, 0, t.size, SHIP.deco === 'cruise' ? '#1f3358' : 'rgba(240,235,220,0.9)');
+                    ctx.restore();
+                }
             }
             // Ruder + Propeller
             ctx.fillStyle = '#3d1514';
@@ -13115,9 +13154,13 @@
             WINS = [];
             drawSuper();
             drawHullBody();
+            const PAL = SHIP.pal || (SHIP.pal = {
+                room: ['#0b1116', '#0e151b', '#111a21', '#0d141a'],
+                wall: '#59636d'
+            });
             for (const rm of rooms) {
                 polyPath(rm.poly);
-                ctx.fillStyle = SHIP.pal.room[Math.min(rm.r, SHIP.pal.room.length - 1)];
+                ctx.fillStyle = PAL.room[Math.min(rm.r, PAL.room.length - 1)];
                 ctx.fill();
                 ctx.save();
                 polyPath(rm.poly);
@@ -13302,14 +13345,14 @@
         }
         function paintFront() {
             polyPath(INNER);
-            ctx.strokeStyle = SHIP.pal.wall;
+            ctx.strokeStyle = (SHIP.pal || {}).wall || '#59636d';
             ctx.lineWidth = 0.3;
             ctx.lineJoin = 'round';
             ctx.stroke();
             const gapsOf = r => FL[r].map(f => [f.gx - f.hw, f.gx + f.hw]).sort( (a, b) => a[0] - b[0]);
             const floor = (y, e0, e1, gp) => {
                 let s = e0;
-                ctx.fillStyle = SHIP.pal.wall;
+                ctx.fillStyle = (SHIP.pal || {}).wall || '#59636d';
                 if (gp)
                     for (const g of gp) {
                         ctx.fillRect(s, y - 0.1, Math.max(0, g[0] - s), 0.2);
@@ -13329,7 +13372,7 @@
             }
             floor(YTOP, HULL[0][0], HULL[1][0], gapsOf(NR - 1));
             // Hauptdeck mit Decksluken
-            ctx.fillStyle = SHIP.pal.wall;
+            ctx.fillStyle = (SHIP.pal || {}).wall || '#59636d';
             for (const d of doors) {
                 const dy = d.y1 - 1.9
                   , yt = d.y1 - RH;
@@ -18229,8 +18272,8 @@
             // Positionslichter / Funkfeuer
             drawFlag();
             if (mainOn || emergOn) {
-                const bc = SHIP.beacon
-                  , mh = SHIP.mast;
+                const bc = SHIP.beacon || [0, YTOP - 3]
+                  , mh = SHIP.mast || [0, YTOP - 3];
                 if (!mastGone('beacon')) {
                     ctx.fillStyle = Math.sin(simT * 4) > 0 ? '#ff4040' : '#4a1414';
                     ctx.beginPath();
@@ -18243,7 +18286,7 @@
                     ctx.arc(mh[0], mh[1], 0.16, 0, 6.3);
                     ctx.fill();
                 }
-                if (SHIP.radio >= 0 && rooms[SHIP.radio].pw >= 1) {
+                if (SHIP.radio >= 0 && rooms[SHIP.radio] && rooms[SHIP.radio].pw >= 1) {
                     const rr = rooms[SHIP.radio];
                     ctx.fillStyle = Math.sin(simT * 4) > 0 ? '#6fe3a0' : '#1d4a35';
                     ctx.fillRect(rr.x0 + 1.3, rr.y1 - 0.8, 0.3, 0.2);
@@ -22359,16 +22402,13 @@
                 it.appendChild(cvp);
                 it.appendChild(tx);
                 it.addEventListener('click', () => showHero(i));
-                if (i > 0)
-                    it.classList.add('lock');
                 it.addEventListener('click', () => {
-                    if (i > 0) {
-                        upsell('Dieses Schiff: nur in der Vollversion', SHIPS[i].key);
-                        return;
+                    try {
+                        selectShip(i);
+                    } catch (e) {
+                        console.error('SHIP LOAD FAIL ' + SHIPS[i].key, e && e.stack);
                     }
-                    selectShip(i);
-                }
-                );
+                });
                 list.appendChild(it);
             }
             );

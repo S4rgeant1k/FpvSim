@@ -236,13 +236,13 @@ window.WB_RU_EXTRA = {
   "Bug eingedrückt": "Разбитый нос",
   "Eisberg-Kollision": "Столкновение с айсбергом",
   "Kollision mittschiffs": "Столкновение в середину",
-  "Schiff wählen · 1 von 6 Schiffen spielbar": "Выбор корабля · доступен 1 из 6",
+  "Schiff wählen · 6 von 6 Schiffen spielbar": "Выбор корабля · доступны все 6",
   "Nur in der Vollversion": "Только в полной версии",
   "SIMULATOR · CLASSIC EDITION · DEMO": "СИМУЛЯТОР · CLASSIC EDITION · ДЕМО",
   "SIMULATOR · CLASSIC EDITION": "СИМУЛЯТОР · CLASSIC EDITION",
   "SIMULATOR": "СИМУЛЯТОР",
   "CLASSIC EDITION": "CLASSIC EDITION",
-  "DEMO · SS Meridian · Full version: 6 ships, all scenarios": "ДЕМО · SS Meridian · Полная версия: 6 кораблей, все сценарии"
+  "DEMO · 6 ships playable · Full version: all scenarios": "ДЕМО · 6 кораблей доступны · в полной версии — все сценарии"
 };
 
 
@@ -463,9 +463,9 @@ window.WB_RU = {
   "Cargo/Technical": "Грузы/техника",
   "Medical/Radio": "Медпункт/радио",
   "Other": "Прочее",
-  "DEMO · SS Meridian · Full version: 6 ships, all scenarios": "ДЕМО · SS Meridian · Полная версия: 6 кораблей, все сценарии",
+  "DEMO · 6 ships playable · Full version: all scenarios": "ДЕМО · 6 кораблей доступны · в полной версии — все сценарии",
   "DEMO · SS Meridian · Full version: 5 ships, 8 scenarios": "ДЕМО · SS Meridian · Полная версия: 5 кораблей, 8 сценариев",
-  "Choose ship · 1 of 6 ships playable": "Выбор корабля · доступен 1 из 6",
+  "Choose ship · 6 of 6 ships playable": "Выбор корабля · доступны все 6",
   "This ship: full version only": "Этот корабль: только в полной версии",
   "8× time lapse: full version": "8× ускорение: полная версия",
   "Continue with the demo": "Продолжить в демо",
