@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+        <meta name="color-scheme" content="dark">
+        
+        <title>WaterBox — Sinking Ship Simulator</title>
+    <link rel="stylesheet" href="./css/main.css" />
+        
+        
+    </head>
+    <body class="pre">
+        <canvas id="c"></canvas>
+        <div id="hud" class="panel">
+            <h1 id="hShip">⚓ Schiffsstatus</h1>
+            <div class="row">
+                <span>Sinkrate</span>
+                <b id="hSink">0.00 m/s</b>
+            </div>
+            <div class="row">
+                <span>Neigung (Trim)</span>
+                <b id="hTilt">0°</b>
+            </div>
+            <div class="row">
+                <span>Wasser im Schiff</span>
+                <b id="hWater">0 m³</b>
+            </div>
+            <div class="bar">
+                <i id="bWater"></i>
+            </div>
+            <div class="row">
+                <span>Bordsystem</span>
+                <b id="hPower" style="font-size:12px">–</b>
+            </div>
+            <div class="row">
+                <span>Brand / Rauch</span>
+                <b id="hFire" style="font-size:12px">–</b>
+            </div>
+            <details id="hudMore" class="hmore">
+                <summary>Technische Werte</summary>
+                <div class="row">
+                    <span>Tiefgang (Kiel)</span>
+                    <b id="hDraft">–</b>
+                </div>
+                <div class="row">
+                    <span>Leck-Zufluss</span>
+                    <b id="hInflow">0 m³/s</b>
+                </div>
+                <div class="row">
+                    <span>Gewicht / max. Auftrieb</span>
+                    <b id="hLoad">0 %</b>
+                </div>
+                <div class="bar">
+                    <i id="bLoad"></i>
+                </div>
+                <div class="row">
+                    <span>Lage</span>
+                    <b id="hAlert" style="font-size:12px">–</b>
+                </div>
+                <div class="row">
+                    <span>Schotten</span>
+                    <b id="hDoors" style="font-size:12px">alle offen</b>
+                </div>
+            </details>
+            <hr>
+            <div class="row">
+                <span>An Bord</span>
+                <b id="hAboard">0</b>
+            </div>
+            <div class="row">
+                <span>⚓ Kapitän</span>
+                <b id="hCap" style="font-size:12px">–</b>
+            </div>
+            <div class="row">
+                <span>Besatzung lebend</span>
+                <b id="hCrewG">0</b>
+            </div>
+            <div class="row">
+                <span>Passagiere lebend</span>
+                <b id="hPaxG">0</b>
+            </div>
+            <div class="row">
+                <span>Boote klar</span>
+                <b id="hBoats">0</b>
+            </div>
+            <div class="row">
+                <span>Im Wasser</span>
+                <b id="hSwim">0</b>
+            </div>
+            <div class="row">
+                <span>Wassertemperatur</span>
+                <b id="hTemp">–</b>
+            </div>
+            <div class="row ok">
+                <span>Gerettet (Boote)</span>
+                <b id="hSaved">0</b>
+            </div>
+            <div class="row bad">
+                <span>Verluste</span>
+                <b id="hDead">0</b>
+            </div>
+            <div class="row">
+                <span>Zeit</span>
+                <b id="hTime">0:00</b>
+            </div>
+            <div id="selbox">
+                <b id="selName"></b> – <span id="selState"></span>
+                <br>
+                <span id="selInfo" style="color:#b9a56a;font-size:12px"></span>
+                <button id="bRescue">Retten (R)</button>
+            </div>
+        </div>
+        <div id="roster" class="panel hide">
+            <h1>Besatzung und Passagiere</h1>
+            <div class="btns">
+                <button data-rf="crew" class="on">Besatzung</button>
+                <button data-rf="pax">Passagiere</button>
+            </div>
+            <div id="rlist"></div>
+            <button id="rClose">Schließen</button>
+        </div>
+        <div id="ctl" class="panel">
+            <h1>Steuerung</h1>
+            <div class="btns">
+                <button id="bPause">⏸ Pause</button>
+                <button data-sp="0.25">0.25×</button>
+                <button data-sp="1" class="on">1×</button>
+                <button data-sp="3">3×</button>
+                <button data-sp="8" class="lockb" data-lock="1">8×</button>
+            </div>
+            <div class="btns">
+                <button id="bDmg" class="on">💥 Schaden: An</button>
+                <button id="bRoster">👥 Besatzung</button>
+                <button id="bPhoto">📷 Foto</button>
+            </div>
+            <div class="btns">
+                <button id="bReset">↺ Neustart</button>
+                <button id="bMenu">⌂ Menü</button>
+            </div>
+            <details class="csec">
+                <summary>
+                    <h2>Szenarien</h2>
+                </summary>
+                <div class="btns col">
+                    <button data-pre="free" class="on">Freies Spiel (selbst Löcher schlagen)</button>
+                    <button data-pre="torp">Torpedotreffer Bug</button>
+                    <button data-pre="engine" class="lockb" data-lock="1">Maschinenraum-Leck</button>
+                    <button data-pre="fire" class="lockb" data-lock="1">Maschinenraumbrand</button>
+                    <button data-pre="visor" class="lockb" data-lock="1">Bug eingedrückt</button>
+                    <button data-pre="titanic" class="lockb" data-lock="1">Eisberg-Kollision</button>
+                    <button data-pre="collision" class="lockb" data-lock="1">Kollision mittschiffs</button>
+                    <button data-pre="storm" class="lockb" data-lock="1">Sturmschaden</button>
+                </div>
+            </details>
+            <details class="csec">
+                <summary>
+                    <h2>Einstellungen</h2>
+                </summary>
+                <div class="langrow">
+                    <span>Sprache / Language</span>
+                    <button data-lang="de">DE</button>
+                    <button data-lang="en">EN</button>
+                    <button data-lang="zh">中文</button>
+                </div>
+                <div class="btns">
+                    <button class="fsBtn">⛶ Vollbild</button>
+                    <button id="sTut">Tutorial wiederholen</button>
+                </div>
+                <label>
+                    Lochradius (Klick) <b id="vHole">0.25 m</b>
+                    <input id="sHole" type="range" min="0.1" max="0.6" step="0.01" value="0.25">
+                </label>
+                <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
+                    <input type="checkbox" id="sBub" checked>Sprechblasen
+                </label>
+                <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
+                    <input type="checkbox" id="sCamF" checked>Kamera zeigt Ereignisse
+                </label>
+                <label>
+                    Grafik 
+                    <select id="qSel" style="background:#12222e;color:#d8ebf6;border:1px solid #2a4a5e;border-radius:6px;padding:5px 6px;font:inherit">
+                        <option value="auto">Automatisch</option>
+                        <option value="high">Hoch</option>
+                        <option value="mid">Mittel</option>
+                        <option value="low">Niedrig (flüssiger)</option>
+                        <option value="vlow">Minimal (geringe Auflösung)</option>
+                    </select>
+                </label>
+                <label class="lockl" data-lock="1">
+                    Crew-Größe (ab Neustart) <b id="vCrew">30</b>
+                    <input id="sCrew" type="range" min="6" max="80" step="1" value="30">
+                </label>
+                <label class="lockl" data-lock="1">
+                    Seegang <b id="vWave">50 %</b>
+                    <input id="sWave" type="range" min="0" max="1" step="0.01" value="0.5">
+                </label>
+                <label>
+                    Wetter 
+                    <select id="sWx" style="background:#12222e;color:#d8ebf6;border:1px solid #2a4a5e;border-radius:6px;padding:5px 6px;font:inherit">
+                        <option value="auto">Zufall</option>
+                        <option value="storm">Sturmnacht</option>
+                        <option value="dawn">Morgengrauen</option>
+                        <option value="moon">Mondnacht</option>
+                        <option value="fog">Nebel</option>
+                    </select>
+                </label>
+                <div id="sSaveWarn" class="hide" style="color:#ffb27a;font-size:12px;margin:4px 0">⚠ Spielstand wird in diesem Browser nicht gespeichert.</div>
+                <label>
+                    Ende der Runde 
+                    <select id="sFin" style="background:#12222e;color:#d8ebf6;border:1px solid #2a4a5e;border-radius:6px;padding:5px 6px;font:inherit">
+                        <option value="follow">Dem Wrack folgen</option>
+                        <option value="surface">An der Oberfläche bleiben</option>
+                        <option value="report">Direkt zum Bericht</option>
+                    </select>
+                </label>
+                <div class="btns">
+                    <button id="sReset">Spielstand zurücksetzen</button>
+                </div>
+            </details>
+            <details class="csec">
+                <summary>
+                    <h2>Ton</h2>
+                </summary>
+                <div class="btns">
+                    <button id="bSnd">🔊 Ton an</button>
+                </div>
+                <label>
+                    Lautstärke <b id="vVol">60 %</b>
+                    <input id="sVol" type="range" min="0" max="1" step="0.01" value="0.6">
+                </label>
+                <label>
+                    Musik <b id="vMus">55 %</b>
+                    <input id="sMus" type="range" min="0" max="1" step="0.01" value="0.55">
+                </label>
+                <label style="display:flex;gap:6px;align-items:center;cursor:pointer">
+                    <input type="checkbox" id="cAuto" checked>Auto-Schotten Unterdeck (20 s nach Alarm)
+                </label>
+            </details>
+            <details class="csec">
+                <summary>
+                    <h2>Hilfe</h2>
+                </summary>
+                <div class="help">
+                    <b>Klick/Tippen</b> auf Rumpf/Raum: Hüllenbruch (unter der Wasserlinie flutet es; erneuter Klick vergrößert das Loch).<br>
+                    <b>Schott</b> (rot/grün): öffnen/schließen – geschlossene Schotten blockieren auch die Crew. Das Unterdeck schließt nach dem Alarm automatisch (abschaltbar).<br>
+                    <b>Luke</b> im Deck: öffnen/schließen.<br>
+                    <b>Rettungsboot</b>: anklicken beschleunigt das Klarmachen und löst verbogene Davits.<br>
+                    <b>Brückenleiste</b>: Jeder Befehl hat Folgen. Der Alarm löst Gedränge aus, der Notruf braucht einige Sekunden, Stopp bremst Wasser und Risse, halbiert aber die Pumpenleistung und lässt das Schiff im Seegang quer laufen. Geschlossene Schotten können Menschen einschließen.<br>
+                    <b>Lecks</b>: Risse können weiterlaufen und neue Lecks öffnen. Die Leckabwehr der Crew dichtet ab und stellt Lenzpumpen auf. Sie bleibt an Bord, bis „Verlassen“ befohlen wird.<br>
+                    <b>Kapitän</b>: beobachtet, ob das Wasser steigt. Meldet er „Lage stabil“, lohnt sich der Kampf ums Schiff. Steigt das Wasser schnell, lässt er räumen – du kannst früher entscheiden.<br>
+                    <b>Wassertemperatur</b>: Je kälter das Wasser, desto kürzer überleben Menschen darin. Nachts und im Sturm zählt jede Minute bis zur Rettung.<br>
+                    <b>Verzogene Tür</b> (gelb, geschlossen): anklicken bricht sie auf.<br>
+                    <b>Crew</b>: Kamera folgt. Zweiter Klick / <kbd>R</kbd>: retten (Demo: 2 Rettungen).<br>
+                    <b>Sterne</b>: Jedes Schiff und Szenario hat eigene Schwellen – der Bericht nennt „Nächster Stern ab x %“. Für 3 Sterne brauchst du mindestens 3 eigene Eingriffe im Schiff, Brückenbefehle zählen nicht. Wer ein Schiff räumen lässt, das sich gehalten hätte, bekommt höchstens 2 Sterne. Das Freie Spiel gibt keine Sterne.<br>
+                    <kbd>M</kbd> Ton an/aus · <kbd>Leertaste</kbd> Pause · <kbd>1</kbd>–<kbd>4</kbd> Tempo · <kbd>Esc</kbd> Fokus lösen · Mausrad: Zoom<span class="tz"> · Zwei Finger: Zoom</span>
+                </div>
+            </details>
+        </div>
+        <div id="finBar" class="hide">
+            <button id="finFollow">⚓ Dem Wrack folgen</button>
+            <button id="finSurf">🛟 An der Oberfläche bleiben</button>
+            <button id="finSkip">Bericht ▶</button>
+        </div>
+        <div id="menu">
+            <div id="ttl">
+                <div class="t1">SINKING SHIP</div>
+                <div class="t2">SIMULATOR · CLASSIC EDITION · DEMO</div>
+                <div class="t3">Halte dein Schiff über Wasser – oder rette, wen du noch retten kannst.</div>
+                <div class="t4">CK INTERACTIVE GAMES</div>
+            </div>
+            <div class="mcard">
+                <div class="mhead">
+                    <div class="mtitle">
+                        Sinking Ship <span class="dtag">DEMO</span>
+                        <span class="msim">Simulator · Classic Edition</span>
+                    </div>
+                    <button id="bNews" class="nw">✦ Update-Log</button>
+                    <div class="msub">Schiff wählen · 1 von 6 Schiffen spielbar</div>
+                </div>
+                <div class="mlang">
+                    <button class="fsBtn mfs">⛶ Vollbild</button>
+                    <span>🌐</span>
+                    <button data-lang="de">DE</button>
+                    <button data-lang="en">EN</button>
+                    <button data-lang="zh">中文</button>
+                </div>
+                <div class="mbody">
+                    <div class="mhero">
+                        <canvas id="mHero"></canvas>
+                        <span id="mhLock">🔒 Nur in der Vollversion</span>
+                        <div class="mheroTop">
+                            <span id="mhName"></span>
+                            <span id="mhType"></span>
+                        </div>
+                        <div id="mhInfo">Raum antippen für Details</div>
+                        <div id="mchips"></div>
+                        <div id="mlegend"></div>
+                    </div>
+                    <div class="mside">
+                        <button id="mDaily" type="button" title="Tageseinsatz starten"></button>
+                        <div id="mlist"></div>
+                        <div class="mopts">
+                            <div class="mpre">
+                                <div class="mpreH">Szenario</div>
+                                <div id="mTiles" role="radiogroup" aria-label="Szenario"></div>
+                                <div id="mChal" style="display:none"></div>
+                            </div>
+                            <select id="mPre" hidden>
+                                <option value="free">Freies Spiel (selbst Löcher schlagen)</option>
+                                <option value="torp">Torpedotreffer Bug</option>
+                                <option value="engine" data-lock="1">Maschinenraum-Leck 🔒</option>
+                                <option value="fire" data-lock="1">Maschinenraumbrand 🔒</option>
+                                <option value="visor" data-lock="1">Bug eingedrückt 🔒</option>
+                                <option value="titanic" data-lock="1">Eisberg-Kollision 🔒</option>
+                                <option value="collision" data-lock="1">Kollision mittschiffs 🔒</option>
+                                <option value="storm" data-lock="1">Sturmschaden 🔒</option>
+                            </select>
+                            <div class="mrow">
+                                <button id="mSnd">🔊 Ton an</button>
+                                <input id="mVol" type="range" min="0" max="1" step="0.01" aria-label="Lautstärke">
+                            </div>
+                        </div>
+                        <div id="mSaveWarn" class="hide">⚠ Dein Spielstand kann in diesem Browser nicht gespeichert werden (z. B. privater Modus). Fortschritt und Sterne gehen beim Schließen verloren.</div>
+                        <button id="mStart" class="on" disabled>Lädt …</button>
+                        
+                        <div class="mkeys">Enter starten · M Ton</div>
+                        <div class="mfoot">
+                            <span id="mRank" class="mrank" title="Dein Rang: Summe deiner besten Sterne aus allen Szenarien."></span>
+                            <button id="bAch" class="mtut">🏆 Erfolge</button>
+                            <button id="mTut" class="mtut">Tutorial wiederholen</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</ div>
+<div id="dbar">
+    <span>DEMO · SS Meridian · Vollversion: 6 Schiffe, alle Szenarien</span>
+</div>
+<div id="upsell">
+    <div class="ucard">
+        <h3 id="uTitle">Nur in der Vollversion</h3>
+        <p id="uTease" class="utease" style="display:none"></p>
+        <div id="uShips" class="uships"></div>
+        <ul>
+            <li>6 Schiffe – vom Fischkutter bis zum Ozeandampfer</li>
+            <li>Alle 7 Szenarien: Maschinenraumbrand mit CO₂-Anlage, Eisberg, Sturm, Kollision und mehr</li>
+            <li>Jedes Schiff hat seinen eigenen Charakter: verrutschende Ladung, schwappendes Autodeck, zu wenige Rettungsboote</li>
+            <li>5 statt 2 Rettungen, 8× Tempo, Seegang und Crew-Größe einstellbar</li>
+            <li>Sterne, Rekorde und Erfolge auf allen Schiffen</li>
+            <li>Inklusive Android-Version (APK)</li>
+        </ul>
+        <p class="unote">Einmal kaufen – alle künftigen Updates inklusive.</p>
+        <div class="ubtns">
+            <a class="buy" id="uBuy" href="https://topher86.itch.io/sinkingshipsimulatorclassic" target="_blank" rel="noopener">Vollversion holen</a>
+            <button class="later" id="uLater">Weiter mit der Demo</button>
+        </div>
+    </div>
+</div>
+<div id="photoBar">
+    <button id="pSave">📷 Bild speichern</button>
+    <label>
+        <input type="checkbox" id="pWm" checked>Wasserzeichen
+    </label>
+    <button id="pExit">✕ Foto beenden</button>
+    <div class="ph">
+        Ziehen: Kamera bewegen · Mausrad: Zoom · P oder Esc: beenden<span class="tz"> · Zwei Finger: Zoom</span>
+    </div>
+</div>
+<div id="ach">
+    <div class="ncard">
+        <h3 id="achH">Erfolge</h3>
+        <div class="nsub" id="achSub"></div>
+        <div id="achList"></div>
+        <button class="nclose" id="achClose">Schließen</button>
+    </div>
+</div>
+<div id="achToast">
+    <i>🏆</i>
+    <div>
+        <b id="atT"></b>
+        <span id="atD"></span>
+    </div>
+</div>
+<div id="news">
+    <div class="ncard">
+        <h3>Update-Log</h3>
+        <div class="nsub">Neu in diesem Update</div>
+        <div class="nitem">
+            <i>🎖️</i>
+            <div>
+                <b>Ränge und Tageseinsatz</b>
+                <span>Sammle Sterne und steige im Rang auf. Im Menü wartet jeden Tag ein Tageseinsatz mit Serie, Szenarien wählst du per Kachel. Sterne gibt es nur noch, wenn du selbst eingreifst. Dazu: Grafikstufe „Minimal“ für schwache Geräte, aufgeräumtes Handy-Layout und ein stimmigerer Einsatzbericht.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🎬</i>
+            <div>
+                <b>Großes Finale</b>
+                <span>Geht das Schiff unter, folgt die Kamera ihm bis auf den Meeresgrund – erst danach kommt der Bericht. Mit „Überspringen“ oder Enter geht es sofort weiter.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🌙</i>
+            <div>
+                <b>Neues Titelbild</b>
+                <span>Das Hauptmenü zeigt dein Schiff jetzt in einer langsamen Kamerafahrt. In den Einstellungen kannst du den Spielstand zurücksetzen; der Browser warnt, wenn er nicht speichern kann.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>⚓</i>
+            <div>
+                <b>Wracks am Meeresgrund</b>
+                <span>Sinkende Schiffe schlagen jetzt auf dem Meeresgrund auf: Bug oder Heck werden gestaucht, lange Rümpfe können in zwei Teile brechen, Schlamm wird aufgewirbelt. Nach dem Bericht kannst du dir das Wrack ansehen.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🪢</i>
+            <div>
+                <b>Masten knicken ab</b>
+                <span>Masten brechen bei starker Schlagseite, unter Wasserdruck oder beim Aufschlag ab und sinken samt Stagen – die Seile hängen, schwingen und reißen.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🌡️</i>
+            <div>
+                <b>Unterkühlung</b>
+                <span>Wie lange Menschen im Wasser durchhalten, hängt jetzt von der Wassertemperatur ab – von eiskalten −2 °C im Nordatlantik bis zu milden 20 °C im Morgengrauen. Die Temperatur steht in der Anzeige links.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🌫️</i>
+            <div>
+                <b>Wetter und Tageszeit</b>
+                <span>Jeder Einsatz bekommt seine eigene Stimmung: Sturmnacht, Morgengrauen, Mondnacht oder dichter Nebel – im Nebel brauchen die Retter länger. In den Einstellungen kannst du das Wetter auch festlegen. Dazu Plattengänge und Rostspuren am Rumpf.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🌊</i>
+            <div>
+                <b>Kielwasser und weicher Rauch</b>
+                <span>Läuft die Maschine, zieht das Schiff Kielwasser hinter sich her und schiebt eine Bugwelle vor sich. Der Schornsteinrauch weht als weiche Fahne davon.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🔦</i>
+            <div>
+                <b>Taschenlampen und Ruder</b>
+                <span>Bei Stromausfall holen Crew-Mitglieder mit Lampe diese heraus – nicht jeder hat eine. Manche Passagiere leuchten mit dem Handy. Im Dunkeln kommt man nur langsam voran und schließt sich lieber denen mit Licht an. Rettungsboote rudern vom Schiff weg, und die Insassen winken, wenn Hilfe naht.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🧑‍🤝‍🧑</i>
+            <div>
+                <b>Figuren mit Charakter</b>
+                <span>Feine Konturen, Schatten und Licht machen die Menschen besser sichtbar. Brillen, Schals und Rucksäcke, viele neue Sprüche je nach Charakter, Crew-Kommandos, Winken, wenn Rettung naht, und Rufe von Eingeschlossenen.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>⚓</i>
+            <div>
+                <b>Brückenbefehle mit Folgen</b>
+                <span>Jeder Befehl hat jetzt Folgen: Der Alarm löst Gedränge aus, der Funker braucht Zeit für den Notruf, gestoppte Maschinen halbieren die Pumpenleistung und lassen das Schiff im Seegang quer laufen, geschlossene Schotten können Menschen einschließen. Die Lenzpumpen arbeiten jetzt wirklich. Befehle zählen nicht mehr als eigener Eingriff für den 3. Stern.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>💥</i>
+            <div>
+                <b>Lecks, die sich entwickeln</b>
+                <span>Risse in der Außenhaut können weiterlaufen und neue Lecks öffnen – Schotten schließen allein reicht nicht immer. Laufende Maschinen und Schlagseite beschleunigen das, Lenzpumpen und Reparaturtrupps halten dagegen. Jeder Einsatz verläuft anders.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🧍</i>
+            <div>
+                <b>Menschlichere Figuren</b>
+                <span>Abschiedsumarmungen, Husten im Rauch, Angst im Gesicht, nasse Kleidung und Atemhauch in der kalten Nacht. Ärzte versorgen Verletzte.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🌊</i>
+            <div>
+                <b>Schwimmen und Untergang</b>
+                <span>Menschen fallen, tauchen unter und schwimmen – Westen und Ringe entscheiden. Beim Untergang steigt eine Blasensäule auf, Treibgut taucht auf, und das Schiff verschwindet in der Tiefe.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>💡</i>
+            <div>
+                <b>Licht und Strom</b>
+                <span>Stromausfall in Stufen: Batterie-Notlicht, Notstrom-Generator, Dunkelheit. Dazu Lichtstrahlen im Wasser, Fensterspiegelungen, Feuerschein und Funkenflug.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>⚠️</i>
+            <div>
+                <b>Neue Zwischenfälle</b>
+                <span>Verletzte Offiziere, Panik in einem Raum, verzogene Türen (anklicken zum Aufbrechen) und beim Aufprall verbogene Davits (anklicken hilft beim Freimachen).</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🏆</i>
+            <div>
+                <b>Rekorde und 7 neue Erfolge</b>
+                <span>Dein Rekord pro Schiff und Szenario, der „knappste Moment“ im Einsatzbericht und 22 Erfolge insgesamt.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>⚖️</i>
+            <div>
+                <b>Neue Balance</b>
+                <span>Die Szenarien sind schwerer: Ohne dein Eingreifen gibt es kaum noch drei Sterne. Boote legen nicht mehr halbleer ab.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>📱</i>
+            <div>
+                <b>Handy und Klang</b>
+                <span>Schnellleiste mit Pause, Tempo und Neustart auf dem Handy, aufgeräumte Panels und 22 neue Sounds.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🎣</i>
+            <div>
+                <b>Neues Schiff: FK Seeschwalbe</b>
+                <span>Ein kleiner Fischkutter mit 8 Mann Besatzung und nur einer Rettungsinsel. Schnelle, harte Einsätze – bei Sturm kann er in Sekunden kentern.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🚢</i>
+            <div>
+                <b>Jedes Schiff mit Charakter</b>
+                <span>Nordstern: Ladung kann verrutschen. Kattegat: Wasser auf dem Fahrzeugdeck schwappt gefährlich weit. Aurora: viele ältere Gäste. Atlantica: nicht genug Bootsplätze für alle.</span>
+            </div>
+        </div>
+        <div class="nitem">
+            <i>🫧</i>
+            <div>
+                <b>Luftpolster und schwappendes Wasser</b>
+                <span>Abgeschlossene Räume halten Luft fest und kaufen Zeit – Luken und Schotten schließen lohnt sich. Wasser schwappt jetzt träge nach und kann das Schiff aufschaukeln. Die Kamera zeigt wichtige Ereignisse (abschaltbar).</span>
+            </div>
+        </div>
+        <button class="nclose" id="nClose">Schließen</button>
+    </div>
+</div>
+<div id="goal" class="hide"></div>
+<div id="kbar" class="hide">
+    <div class="kb">
+        <button id="kAlarm" title="Schiffsalarm auslösen – alle eilen sofort los, an den Treppen wird es eng">
+            <i>🚨</i>
+            <span>Alarm</span>
+        </button>
+        <button id="kMay" title="Notruf absetzen – der Funker braucht einige Sekunden, ohne Strom geht nichts">
+            <i>📡</i>
+            <span>Notruf</span>
+        </button>
+        <button id="kStop" title="Maschinen stoppen – weniger Wasser und langsamere Risse, aber halbe Pumpenleistung und im Seegang dreht das Schiff quer">
+            <i>⚙</i>
+            <span>Stopp</span>
+        </button>
+        <button id="kDoors" title="Alle wasserdichten Schotten schließen oder öffnen – wer im Leckbereich ist, wird eingeschlossen">
+            <i>🚪</i>
+            <span>Schotten</span>
+        </button>
+        <button id="kFire" title="CO₂-Löschanlage für den größten Brand">
+            <i>🧯</i>
+            <span>CO₂</span>
+        </button>
+        <button id="kAband" title="Befehl: Schiff verlassen">
+            <i>🛟</i>
+            <span>Verlassen</span>
+        </button>
+    </div>
+    <div id="kStat"></div>
+</div>
+<div id="tut" class="panel hide">
+    <div class="tn" id="tutN">Tutorial 1/4</div>
+    <div class="tt" id="tutT"></div>
+    <div class="tb">
+        <button id="tutRes" class="hide">🛟 Retten (R)</button>
+        <button id="tutNext">Nächster Schritt</button>
+        <button id="tutSkip">Tutorial beenden</button>
+    </div>
+</div>
+<button id="endb" class="hide">Einsatz beenden</button>
+<div id="rep" role="dialog" aria-modal="true">
+    <div class="rcard">
+        <div class="rbody">
+            <div class="rL">
+                <div class="rhead">
+                    <h3>Einsatzbericht</h3>
+                    <div id="rGrade">–</div>
+                </div>
+                <div id="rSv"></div>
+                <div id="rDd"></div>
+                <div id="rRec" style="font-size:13px;color:#9fc3d8;margin-top:3px"></div>
+                <div class="rst">
+                    <div id="rStars">
+                        <i>★</i>
+                        <i>★</i>
+                        <i>★</i>
+                    </div>
+                    <div>
+                        <div id="rNew"></div>
+                        <div id="rNx"></div>
+                    </div>
+                </div>
+                <div id="rNote"></div>
+                <div id="rDaily" style="display:none;margin-top:6px;font-size:12.5px;color:#f0c870;text-align:center"></div>
+                <div id="rExtra" style="display:none"></div>
+                <div id="rAch" style="display:none"></div>
+            </div>
+            <div class="rR">
+                <div id="rKey" style="display:none;margin:9px 0 2px;padding:8px 10px;border-left:3px solid #ffd24a;background:rgba(255,210,74,.08);font-size:13px;line-height:1.45"></div>
+                <div class="rcols">
+                    <div>
+                        <h4>Zeitleiste</h4>
+                        <div id="rTl"></div>
+                    </div>
+                    <div>
+                        <h4>Todesursachen</h4>
+                        <div id="rDead"></div>
+                    </div>
+                </div>
+                <div class="rsel">
+                    <select id="repPre" aria-label="Szenario wählen"></select>
+                    <button id="repGo">▶ Starten</button>
+                </div>
+            </div>
+        </div>
+        <div class="rfoot">
+            <div class="rb">
+                <button id="rRetry">Nochmal</button>
+                <button id="rNextB">Nächstes Szenario</button>
+                <button id="rMenu">Menü</button>
+            </div>
+            <div id="rDemo" style="display:none"></div>
+            <div class="rx">
+                <button id="rShare" class="rshare">📤 Ergebnis teilen</button>
+                <button id="rWreck" class="rshare" style="display:none">⚓ Wrack auf dem Meeresgrund ansehen</button>
+            </div>
+            <div class="rk">Enter: Nochmal · N: Nächstes · Esc: Menü</div>
+        </div>
+    </div>
+    <div id="rateDlg" role="dialog" aria-modal="true" aria-labelledby="rateT">
+        <div class="rtc">
+            <button id="rateX" type="button" aria-label="Schließen">✕</button>
+            <div id="rateT"></div>
+            <div class="rtb">
+                <button id="rateA" type="button"></button>
+                <button id="rateB" type="button"></button>
+            </div>
+            <a href="#" id="rateN"></a>
+        </div>
+    </div>
+</div>
+<div id="err" role="alertdialog" aria-modal="true">
+    <div class="ecard">
+        <h3>Fehler in der Simulation</h3>
+        <p id="errTx">Die Simulation wurde angehalten. Mit „Neustart“ beginnst du den Einsatz neu.</p>
+        <button id="errRestart">Neustart</button>
+        <button id="errReload">Seite neu laden</button>
+    </div>
+</div>
+<div id="tip"></div>
+<div id="evlog"></div>
+<div id="hint">Tipp: Schlage ein Loch unter die Wasserlinie – oder wähle ein Szenario.</div>
+
+<div id="pTabs" class="hide">
+    <button data-p="hud">Lage</button>
+    <button data-p="ctl">Steuerung</button>
+</div>
+<button id="tgl">☰ Panels</button>
+<div id="qbar">
+    <button id="qP" aria-label="Pause">❚❚</button>
+    <button id="qS" aria-label="Tempo">1×</button>
+    <button id="qR" aria-label="Neustart">↺</button>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Sounds nach dem Spielcode: das Spiel ist startklar, während die Klänge noch laden -->
+
+
+<a id="wb-brand" href="../" aria-label="WaterBox — на главную">
+        <span class="wb-logo">◈</span><span class="wb-name">Water<b>Box</b></span>
+    </a>
+
+    <script src="./js/boot.js"></script>
+    <script src="./js/i18n.js"></script>
+    <script src="./js/strings.js"></script>
+    <script src="./js/sound-1.js"></script>
+    <script src="./js/sound-2.js"></script>
+    <script src="./js/fullscreen.js"></script>
+    <script src="./js/sim.js"></script>
+    </body>
+</html>
